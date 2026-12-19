@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WASTE2WORTH AI — AI-Powered Industrial Waste-to-Resource Exchange">
+    <title>AI Material Matching &amp; Cost Calculator — WASTE2WORTH AI | AI-Powered Industrial Waste-to-Resource Exchange</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-layout">
+        <div id="app-sidebar-host"></div>
+        <div class="app-main">
+            <div id="app-topbar-host"></div>
+
+            <main class="app-content">
+                <!-- AI Matching Engine Header & Requirement Selector -->
+                <div class="w2w-card mb-4 border-0 text-white" style="background: linear-gradient(135deg, #101828 0%, #123D32 100%);">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <span class="badge rounded-pill mb-2" style="background:rgba(16,185,129,0.2); color:#A7F3D0; border:1px solid rgba(16,185,129,0.4);">
+                                <i class="bi bi-cpu-fill me-1"></i>Explainable AI Compatibility Engine
+                            </span>
+                            <h2 class="h5 fw-bold mb-0">Match Material Requirements Against Live Inventory</h2>
+                        </div>
+                        <div class="small" style="color:#D6A84F;">
+                            Weights: Material 30% · Quality 20% · Properties 20% · Quantity 15% · Proximity 15%
+                        </div>
+                    </div>
+
+                    <div class="row g-3 align-items-end">
+                        <div class="col-lg-6">
+                            <label class="form-label small fw-semibold text-light">Select Material Requirement (from MySQL)</label>
+                            <select class="form-select" id="requirementSelect"></select>
+                        </div>
+                        <div class="col-sm-4 col-lg-3">
+                            <label class="form-label small fw-semibold text-light">Transport Rate (₹/ton-km)</label>
+                            <input type="number" step="0.25" min="1" class="form-control" id="transportRateInput" value="6.50">
+                        </div>
+                        <div class="col-sm-8 col-lg-3">
+                            <button class="btn btn-w2w-primary w-100 py-2" id="runMatchBtn">
+                                <i class="bi bi-cpu me-1"></i>Run AI Matching
+                            </button>
+                        </div>
+                    </div>
+                    <div id="reqSummaryStrip" class="small mt-3 pt-2 border-top d-none" style="border-color:rgba(255,255,255,0.15) !important; color:#CBD5E1;"></div>
+                </div>
+
+                <!-- Matching Summary & Top 3 Recommendations -->
+                <div id="matchingResultsSection" class="d-none">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 class="h5 fw-bold mb-0">Top 3 Recommended Waste Materials</h2>
+                            <div class="small text-muted" id="algoMetaText"></div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <span class="badge badge-soft-green">Excellent Match (85%+)</span>
+                            <span class="badge badge-soft-gold">Good Match (70-84%)</span>
+                            <span class="badge badge-soft-slate">Moderate Match (&lt;70%)</span>
+                        </div>
+                    </div>
+
+                    <!-- Top 3 Cards -->
+                    <div class="row g-3 mb-4" id="top3Grid"></div>
+
+                    <!-- Full Ranked Table -->
+                    <div class="w2w-card mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h3 class="h6 fw-bold mb-0">Full Ranked Candidate Comparison</h3>
+                            <span class="small text-muted">Sorted descending by compatibility score</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-w2w mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Waste Material &amp; Supplier</th>
+                                        <th>Match Tier &amp; Score</th>
+                                        <th>Distance</th>
+                                        <th>Est. Transport</th>
+                                        <th>Est. Net Savings</th>
+                                        <th>Potential CO<sub>2</sub>e</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rankedTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cost Comparison & Environmental Impact Calculator Workbench -->
+                <div class="w2w-card">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                        <div>
+                            <h2 class="h5 fw-bold mb-0"><i class="bi bi-calculator me-2 text-success"></i>Cost, Savings &amp; Impact Calculator</h2>
+                            <div class="small text-muted">Model logistics expense, disposal/virgin benchmark savings, and environmental diversion using backend formulas</div>
+                        </div>
+                        <span class="badge badge-soft-gold px-3 py-2">Engineering Estimate Workbench</span>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Cost & Savings Inputs + Result Cards + Chart -->
+                        <div class="col-lg-7">
+                            <form id="calcEconomicsForm" class="p-3 bg-light rounded-3 border mb-3">
+                                <h3 class="h6 fw-bold mb-3">Logistics &amp; Economic Comparison Inputs</h3>
+                                <div class="row g-2">
+                                    <div class="col-sm-4">
+                                        <label class="form-label small fw-semibold">Material Quantity (Tons)</label>
+                                        <input type="number" step="0.1" min="1" class="form-control form-control-sm" id="cQty" value="150">
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label class="form-label small fw-semibold">Transportation Distance (km)</label>
+                                        <input type="number" step="1" min="0" class="form-control form-control-sm" id="cDist" value="85">
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label class="form-label small fw-semibold">Transport Rate (₹/t-km)</label>
+                                        <input type="number" step="0.25" min="0.5" class="form-control form-control-sm" id="cRate" value="6.50">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Conventional / Disposal Cost (₹/t)</label>
+                                        <input type="number" step="10" min="0" class="form-control form-control-sm" id="cConv" value="2650">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Alternative Material Price (₹/t)</label>
+                                        <input type="number" step="10" min="0" class="form-control form-control-sm" id="cAlt" value="620">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-w2w-dark mt-3 px-4">
+                                    <i class="bi bi-play-fill me-1"></i>Compute Cost &amp; Savings
+                                </button>
+                            </form>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-sm-4">
+                                    <div class="p-3 rounded-3 border bg-white h-100">
+                                        <div class="kpi-label">Conventional Cost</div>
+                                        <div class="h5 fw-bold num mb-0" id="cardConvCost">—</div>
+                                        <div class="small text-muted">Baseline virgin / disposal</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="p-3 rounded-3 border bg-white h-100">
+                                        <div class="kpi-label">Potential Material Value</div>
+                                        <div class="h5 fw-bold num mb-0" id="cardAltCost">—</div>
+                                        <div class="small text-muted" id="cardTransportSub">Transport: —</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="p-3 rounded-3 border bg-white h-100">
+                                        <div class="kpi-label">Estimated Net Savings</div>
+                                        <div class="h5 fw-bold num mb-0" id="cardNetSavings">—</div>
+                                        <div class="small text-muted" id="cardSavingsPct">Savings %: —</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="calcEconomicsOut" class="estimate-note mb-3">Click Compute Cost &amp; Savings to inspect formula breakdown.</div>
+
+                            <div class="p-3 rounded-3 border bg-white">
+                                <div class="small fw-bold mb-2">Cost Comparison Breakdown (₹)</div>
+                                <div style="height:210px; position:relative;"><canvas id="calcCompareChart"></canvas></div>
+                            </div>
+                        </div>
+
+                        <!-- Environmental Impact Calculator -->
+                        <div class="col-lg-5">
+                            <form id="calcImpactForm" class="p-3 bg-light rounded-3 border h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <h3 class="h6 fw-bold mb-3">Environmental Impact Calculator</h3>
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label class="form-label small fw-semibold">Reuse Quantity (Tons)</label>
+                                            <input type="number" step="0.1" min="1" class="form-control form-control-sm" id="iQty" value="150">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label small fw-semibold">Material Category</label>
+                                            <select class="form-select form-select-sm" id="iCategory"></select>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label small fw-semibold">Distance (km)</label>
+                                            <input type="number" step="1" min="0" class="form-control form-control-sm" id="iDist" value="85">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label small fw-semibold">Classification</label>
+                                            <select class="form-select form-select-sm" id="iStatus">
+                                                <option value="potential">Potential (Projected)</option>
+                                                <option value="verified_completed">Verified Completed</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-sm btn-w2w-primary mt-3 px-4">
+                                        <i class="bi bi-tree me-1"></i>Compute Environmental Impact
+                                    </button>
+                                    <div id="calcImpactOut" class="estimate-note mt-3">
+                                        Click Compute Environmental Impact to view landfill diversion &amp; net CO<sub>2</sub>e estimate.
+                                    </div>
+                                </div>
+
+                                <div class="mt-3 p-3 rounded-3 bg-white border small">
+                                    <div class="fw-bold text-dark mb-1"><i class="bi bi-info-circle text-success me-1"></i>Methodology Note</div>
+                                    <div class="text-muted">
+                                        Net CO<sub>2</sub>e avoided = (Quantity × Category Emission Factor) − (Quantity × Distance × 0.062 kg CO<sub>2</sub>e/t-km freight).
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="/script.js"></script>
+    <script>
+        let currentUser = null;
+        let requirementsList = [];
+        let calcChart = null;
+
+        async function loadRequirementsDropdown() {
+            const meta = await W2W.apiFetch("/api/waste/meta");
+            document.getElementById("iCategory").innerHTML = meta.categories
+                .map((c) => `<option value="${W2W.escapeHtml(c)}">${W2W.escapeHtml(c)}</option>`)
+                .join("");
+
+            const data = await W2W.apiFetch("/api/requirements");
+            requirementsList = data.requirements || [];
+            const sel = document.getElementById("requirementSelect");
+
+            if (requirementsList.length === 0) {
+                sel.innerHTML = `<option value="">No material requirements found in database</option>`;
+                return;
+            }
+
+            const sorted = [...requirementsList].sort((a, b) => {
+                const aMine = a.industry_id === currentUser.industry_id ? 0 : 1;
+                const bMine = b.industry_id === currentUser.industry_id ? 0 : 1;
+                return aMine - bMine || a.id - b.id;
+            });
+
+            sel.innerHTML = sorted.map((r) => {
+                const mineTag = r.industry_id === currentUser.industry_id ? " [Your Plant]" : "";
+                return `<option value="${r.id}">#${r.id} · ${W2W.escapeHtml(r.required_material)} (${W2W.fmtTons(r.required_quantity_tons)}, ${W2W.escapeHtml(r.preferred_city)}) — ${W2W.escapeHtml(r.industry_name)}${mineTag}</option>`;
+            }).join("");
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const preReqId = urlParams.get("req_id");
+            if (preReqId && sorted.some((r) => String(r.id) === String(preReqId))) {
+                sel.value = preReqId;
+            }
+            updateRequirementStrip();
+        }
+
+        function updateRequirementStrip() {
+            const id = Number(document.getElementById("requirementSelect").value);
+            const req = requirementsList.find((r) => r.id === id);
+            const strip = document.getElementById("reqSummaryStrip");
+            if (!req) {
+                strip.classList.add("d-none");
+                return;
+            }
+            strip.classList.remove("d-none");
+            strip.innerHTML = `
+                <strong>Target Requirement:</strong> ${W2W.escapeHtml(req.required_material)} (${W2W.escapeHtml(req.category)}) ·
+                <strong>Demand:</strong> ${W2W.fmtTons(req.required_quantity_tons)} ·
+                <strong>Min Quality:</strong> ${W2W.escapeHtml(req.min_quality_grade)} ·
+                <strong>Max Budget:</strong> ${W2W.fmtINR(req.max_budget_inr_per_ton)}/t ·
+                <strong>Conventional Price:</strong> ${W2W.fmtINR(req.conventional_price_inr_per_ton)}/t ·
+                <strong>Destination:</strong> ${W2W.escapeHtml(req.preferred_city)}, ${W2W.escapeHtml(req.preferred_state)}
+            `;
+        }
+
+        async function runMatching() {
+            const reqId = document.getElementById("requirementSelect").value;
+            if (!reqId) {
+                W2W.toast("Please select a material requirement first.", "error");
+                return;
+            }
+            const rate = document.getElementById("transportRateInput").value || 6.5;
+            const btn = document.getElementById("runMatchBtn");
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Evaluating...`;
+
+            try {
+                const data = await W2W.apiFetch(`/api/matching/run/${reqId}`, {
+                    method: "POST",
+                    body: JSON.stringify({ transport_rate_per_ton_km: rate }),
+                });
+                renderMatchingResults(data);
+                W2W.toast(`Evaluated ${data.total_candidates_evaluated} live waste records.`, "success");
+            } catch (err) {
+                W2W.toast(err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="bi bi-cpu me-1"></i>Run AI Matching`;
+            }
+        }
+
+        function renderMatchingResults(data) {
+            document.getElementById("matchingResultsSection").classList.remove("d-none");
+            document.getElementById("algoMetaText").textContent =
+                `${data.algorithm} · Evaluated ${data.total_candidates_evaluated} available lots in MySQL`;
+
+            const top3 = data.top_recommendations || [];
+            const top3Grid = document.getElementById("top3Grid");
+
+            if (top3.length === 0) {
+                top3Grid.innerHTML = `
+                    <div class="col-12">
+                        <div class="w2w-card empty-state">
+                            <i class="bi bi-cpu"></i>
+                            <div class="fw-semibold text-dark">No eligible waste candidates available</div>
+                            <div class="small">Register waste materials or select a different requirement to evaluate.</div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById("rankedTableBody").innerHTML = "";
+                return;
+            }
+
+            top3Grid.innerHTML = top3.map((m) => {
+                const b = m.breakdown;
+                const ec = m.economics;
+                const imp = m.environmental_impact;
+                const tier = W2W.matchTierBadge(m.compatibility_score);
+                const canRequest = Boolean(currentUser.industry_id) && currentUser.industry_id !== m.supplier_industry_id;
+
+                return `
+                    <div class="col-lg-4">
+                        <div class="match-card ${m.rank_position === 1 ? "rank-1" : ""}">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                    <div>
+                                        <span class="badge ${tier.cls} mb-1">${tier.label} · Rank #${m.rank_position}</span>
+                                        <h3 class="h6 fw-bold mb-1">${W2W.escapeHtml(m.material_name)}</h3>
+                                        <div class="small text-muted">
+                                            <i class="bi bi-building me-1"></i>${W2W.escapeHtml(m.supplier_industry_name)}<br>
+                                            <i class="bi bi-geo-alt-fill text-success me-1"></i>${W2W.escapeHtml(m.supplier_city)}, ${W2W.escapeHtml(m.supplier_state)} (~${m.estimated_distance_km} km)
+                                        </div>
+                                    </div>
+                                    <div class="score-ring ${tier.ringCls}" style="--pct:${m.compatibility_score};">
+                                        <span class="score-ring-val num">${m.compatibility_score.toFixed(1)}%</span>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <span class="badge badge-soft-slate">${W2W.escapeHtml(m.quality_grade)}</span>
+                                    <span class="badge badge-soft-slate">${W2W.fmtTons(m.available_quantity_tons)} avail</span>
+                                    <span class="badge badge-soft-slate">${W2W.escapeHtml(m.physical_form)}</span>
+                                </div>
+
+                                <!-- 5-Factor Compatibility Progress Bars -->
+                                <div class="mb-3 small">
+                                    <div class="d-flex justify-content-between"><span>Material Compatibility (30%)</span><strong class="num">${b.material_score.toFixed(0)}%</strong></div>
+                                    <div class="progress progress-thin mb-2"><div class="progress-bar" style="width:${b.material_score}%"></div></div>
+
+                                    <div class="d-flex justify-content-between"><span>Quality Compatibility (20%)</span><strong class="num">${b.quality_score.toFixed(0)}%</strong></div>
+                                    <div class="progress progress-thin mb-2"><div class="progress-bar" style="width:${b.quality_score}%"></div></div>
+
+                                    <div class="d-flex justify-content-between"><span>Property &amp; Budget Fit (20%)</span><strong class="num">${b.property_score.toFixed(0)}%</strong></div>
+                                    <div class="progress progress-thin mb-2"><div class="progress-bar" style="width:${b.property_score}%"></div></div>
+
+                                    <div class="d-flex justify-content-between"><span>Quantity Suitability (15%)</span><strong class="num">${b.quantity_score.toFixed(0)}%</strong></div>
+                                    <div class="progress progress-thin mb-2"><div class="progress-bar" style="width:${b.quantity_score}%"></div></div>
+
+                                    <div class="d-flex justify-content-between"><span>Location Proximity (15%)</span><strong class="num">${b.location_score.toFixed(0)}%</strong></div>
+                                    <div class="progress progress-thin"><div class="progress-bar" style="width:${b.location_score}%"></div></div>
+                                </div>
+
+                                <div class="p-2 rounded-3 bg-light border small mb-3">
+                                    <strong>Why Recommended:</strong> ${W2W.escapeHtml(m.explanation)}
+                                </div>
+
+                                <div class="estimate-note mb-3">
+                                    <div><strong>Est. Freight:</strong> ${W2W.fmtINR(ec.estimated_transport_expense_inr)} (${W2W.fmtTons(m.matchable_quantity_tons)} × ${m.estimated_distance_km} km)</div>
+                                    <div><strong>Est. Net Savings:</strong> <span class="${ec.estimated_net_savings_inr >= 0 ? "text-success" : "text-danger"} fw-bold">${W2W.fmtINR(ec.estimated_net_savings_inr)} (${ec.estimated_savings_pct}%)</span> vs. virgin</div>
+                                    <div><strong>Potential CO<sub>2</sub>e Avoided:</strong> ${W2W.fmtCO2(imp.estimated_co2e_saved_kg)}</div>
+                                </div>
+                            </div>
+
+                            <div>
+                                ${canRequest ? `
+                                    <button class="btn btn-w2w-primary w-100 request-match-btn"
+                                            data-waste="${m.waste_material_id}"
+                                            data-req="${m.requirement_id}"
+                                            data-qty="${m.matchable_quantity_tons}">
+                                        <i class="bi bi-send-check me-1"></i>Request Exchange (${W2W.fmtTons(m.matchable_quantity_tons)})
+                                    </button>
+                                ` : `
+                                    <button class="btn btn-outline-secondary w-100" disabled>
+                                        ${!currentUser.industry_id ? "Register industry to request" : "Own facility listing"}
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const allMatches = data.all_ranked_matches || [];
+            document.getElementById("rankedTableBody").innerHTML = allMatches.map((m) => {
+                const tier = W2W.matchTierBadge(m.compatibility_score);
+                return `
+                    <tr>
+                        <td class="num fw-bold">#${m.rank_position}</td>
+                        <td>
+                            <div class="fw-semibold">${W2W.escapeHtml(m.material_name)}</div>
+                            <div class="small text-muted">${W2W.escapeHtml(m.supplier_industry_name)} · ${W2W.escapeHtml(m.supplier_city)}</div>
+                        </td>
+                        <td>
+                            <span class="badge ${tier.cls} me-1">${tier.label}</span>
+                            <span class="num fw-bold">${m.compatibility_score.toFixed(1)}%</span>
+                        </td>
+                        <td class="num">${m.estimated_distance_km} km</td>
+                        <td class="num">${W2W.fmtINR(m.economics.estimated_transport_expense_inr)}</td>
+                        <td class="num fw-semibold ${m.economics.estimated_net_savings_inr >= 0 ? "text-success" : "text-danger"}">
+                            ${W2W.fmtINR(m.economics.estimated_net_savings_inr)} (${m.economics.estimated_savings_pct}%)
+                        </td>
+                        <td class="num">${W2W.fmtCO2(m.environmental_impact.estimated_co2e_saved_kg)}</td>
+                        <td>
+                            ${currentUser.industry_id && currentUser.industry_id !== m.supplier_industry_id
+                                ? `<button class="btn btn-sm btn-w2w-outline request-match-btn" data-waste="${m.waste_material_id}" data-req="${m.requirement_id}" data-qty="${m.matchable_quantity_tons}">Request</button>`
+                                : `<span class="small text-muted">—</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            document.querySelectorAll(".request-match-btn").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    btn.disabled = true;
+                    const rate = Number(document.getElementById("transportRateInput").value || 6.5);
+                    try {
+                        const res = await W2W.apiFetch("/api/exchanges", {
+                            method: "POST",
+                            body: JSON.stringify({
+                                waste_material_id: Number(btn.dataset.waste),
+                                requirement_id: Number(btn.dataset.req),
+                                requested_quantity_tons: Number(btn.dataset.qty),
+                                transport_rate_per_ton_km: rate,
+                                notes: "Submitted from AI Material Matching Engine Recommendation",
+                            }),
+                        });
+                        W2W.toast(`Exchange Request #${res.exchange.id} submitted! Redirecting to Dashboard...`, "success");
+                        setTimeout(() => { window.location.href = "/pages/dashboard.html"; }, 1100);
+                    } catch (err) {
+                        W2W.toast(err.message, "error");
+                        btn.disabled = false;
+                    }
+                });
+            });
+        }
+
+        async function runCostCalculator() {
+            const res = await W2W.apiFetch("/api/calculators/savings", {
+                method: "POST",
+                body: JSON.stringify({
+                    quantity_tons: document.getElementById("cQty").value,
+                    distance_km: document.getElementById("cDist").value,
+                    transport_rate_per_ton_km: document.getElementById("cRate").value,
+                    conventional_price_per_ton: document.getElementById("cConv").value,
+                    alternative_price_per_ton: document.getElementById("cAlt").value,
+                }),
+            });
+
+            document.getElementById("cardConvCost").textContent = W2W.fmtINR(res.estimated_conventional_cost_inr);
+            document.getElementById("cardAltCost").textContent = W2W.fmtINR(res.estimated_alternative_material_cost_inr);
+            document.getElementById("cardTransportSub").textContent = `Transport: ${W2W.fmtINR(res.estimated_transport_expense_inr)}`;
+
+            const netEl = document.getElementById("cardNetSavings");
+            netEl.textContent = W2W.fmtINR(res.estimated_net_savings_inr);
+            netEl.className = `h5 fw-bold num mb-0 ${res.estimated_net_savings_inr >= 0 ? "text-success" : "text-danger"}`;
+            document.getElementById("cardSavingsPct").textContent = `Savings %: ${res.estimated_savings_pct}%`;
+
+            const savCls = res.estimated_net_savings_inr >= 0 ? "text-success" : "text-danger";
+            const negWarning = res.estimated_net_savings_inr < 0
+                ? `<div class="text-danger fw-semibold mt-1">Negative net savings — alternative + haulage cost exceeds virgin benchmark.</div>`
+                : "";
+            document.getElementById("calcEconomicsOut").innerHTML = `
+                <strong>${W2W.escapeHtml(res.estimate_label)}:</strong><br>
+                Transport: ${W2W.escapeHtml(res.transport_breakdown.formula)}<br>
+                <span class="${savCls}">Savings: ${W2W.escapeHtml(res.formula)}</span>
+                ${negWarning}
+            `;
+
+            if (calcChart) calcChart.destroy();
+            calcChart = new Chart(document.getElementById("calcCompareChart"), {
+                type: "bar",
+                data: {
+                    labels: ["Conventional Cost", "Alt. Material", "Transport Freight", "Net Savings"],
+                    datasets: [{
+                        label: "Amount (₹)",
+                        data: [
+                            res.estimated_conventional_cost_inr,
+                            res.estimated_alternative_material_cost_inr,
+                            res.estimated_transport_expense_inr,
+                            res.estimated_net_savings_inr,
+                        ],
+                        backgroundColor: [
+                            "#64748B",
+                            "#123D32",
+                            "#D6A84F",
+                            res.estimated_net_savings_inr >= 0 ? "#10B981" : "#DC2626",
+                        ],
+                        borderRadius: 6,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                },
+            });
+        }
+
+        document.getElementById("requirementSelect").addEventListener("change", updateRequirementStrip);
+        document.getElementById("runMatchBtn").addEventListener("click", runMatching);
+
+        document.getElementById("calcEconomicsForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+                await runCostCalculator();
+            } catch (err) {
+                W2W.toast(err.message, "error");
+            }
+        });
+
+        document.getElementById("calcImpactForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+                const res = await W2W.apiFetch("/api/calculators/impact", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        quantity_tons: document.getElementById("iQty").value,
+                        category: document.getElementById("iCategory").value,
+                        transport_distance_km: document.getElementById("iDist").value,
+                        impact_status: document.getElementById("iStatus").value,
+                    }),
+                });
+                document.getElementById("calcImpactOut").innerHTML = `
+                    <strong>${W2W.escapeHtml(res.status_label)}:</strong><br>
+                    Landfill Diversion: <strong>${W2W.fmtTons(res.potential_landfill_diversion_tons)}</strong> (${res.estimated_resource_recovery_pct}% recovery) ·
+                    Net CO<sub>2</sub>e Avoided: <strong class="text-success">${W2W.fmtCO2(res.estimated_co2e_saved_kg)}</strong><br>
+                    <span class="text-muted">Factor: ${res.emission_factor_kg_co2e_per_ton} kg/t minus freight ${res.estimated_freight_co2e_kg} kg · Basis: ${W2W.escapeHtml(res.reference_basis)}</span>
+                `;
+            } catch (err) {
+                W2W.toast(err.message, "error");
+            }
+        });
+
+        (async () => {
+            currentUser = await W2W.requireAuth();
+            if (!currentUser) return;
+            W2W.renderAppShell(
+                "matching",
+                "AI Material Matching & Cost Calculator",
+                "Transparent multi-criteria compatibility ranking, transport cost, and savings estimation",
+                currentUser
+            );
+            await loadRequirementsDropdown();
+            await runCostCalculator();
+            if (requirementsList.length > 0) {
+                await runMatching();
+            }
+        })();
+    </script>
+</body>
+</html>

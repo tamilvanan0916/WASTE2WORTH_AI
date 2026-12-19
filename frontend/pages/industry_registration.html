@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WASTE2WORTH AI — AI-Powered Industrial Waste-to-Resource Exchange">
+    <title>Industry &amp; Requirements — WASTE2WORTH AI | AI-Powered Industrial Waste-to-Resource Exchange</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-layout">
+        <div id="app-sidebar-host"></div>
+        <div class="app-main">
+            <div id="app-topbar-host"></div>
+
+            <main class="app-content">
+                <div class="row g-4 mb-4">
+                    <!-- Industry Registration / Update (Preserved Contracts) -->
+                    <div class="col-lg-5">
+                        <div class="w2w-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h2 class="h6 fw-bold mb-0" id="industryCardTitle">Industry Facility Profile</h2>
+                                <span class="badge badge-soft-slate">Facility Setup</span>
+                            </div>
+                            <p class="small text-muted mb-3">Register or update your plant details for accurate distance &amp; logistics matching.</p>
+                            <form id="industryForm">
+                                <input type="hidden" id="industryId">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Industry Name *</label>
+                                    <input type="text" class="form-control form-control-sm" id="indName" required placeholder="e.g., Western Eco Bricks Pvt Ltd">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Industry Type / Sector *</label>
+                                    <input type="text" class="form-control form-control-sm" id="indType" required placeholder="e.g., Cement, Thermal Power, Foundry, Polymers">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Street / MIDC / GIDC Address *</label>
+                                    <input type="text" class="form-control form-control-sm" id="indAddress" required placeholder="Plot B-12, MIDC Industrial Area">
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-md-5 mb-2">
+                                        <label class="form-label small fw-semibold">City *</label>
+                                        <input type="text" class="form-control form-control-sm" id="indCity" required placeholder="Pune">
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <label class="form-label small fw-semibold">State *</label>
+                                        <input type="text" class="form-control form-control-sm" id="indState" required placeholder="Maharashtra">
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <label class="form-label small fw-semibold">Pincode *</label>
+                                        <input type="text" class="form-control form-control-sm" id="indPincode" required maxlength="6" placeholder="411026">
+                                    </div>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-md-4 mb-2">
+                                        <label class="form-label small fw-semibold">Contact Person *</label>
+                                        <input type="text" class="form-control form-control-sm" id="indContactPerson" required>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <label class="form-label small fw-semibold">Contact Email *</label>
+                                        <input type="email" class="form-control form-control-sm" id="indContactEmail" required>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <label class="form-label small fw-semibold">Contact Phone *</label>
+                                        <input type="text" class="form-control form-control-sm" id="indContactPhone" required>
+                                    </div>
+                                </div>
+                                <div id="indFormError" class="alert alert-danger py-2 small d-none mt-2"></div>
+                                <button type="submit" class="btn btn-w2w-dark w-100 mt-2" id="saveIndBtn">
+                                    <i class="bi bi-building-check me-1"></i>Save Industry Profile
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Material Requirement Registration & CRUD -->
+                    <div class="col-lg-7">
+                        <div class="w2w-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+                                <h2 class="h6 fw-bold mb-0">Material Requirement Registration</h2>
+                                <span class="badge badge-soft-green">Resource Seekers &amp; Admin</span>
+                            </div>
+                            <p class="small text-muted mb-3">Specify target alternative raw materials to run AI compatibility matching.</p>
+
+                            <div id="seekerOnlyNotice" class="alert alert-info py-2 small d-none">
+                                Signed in as <strong>Waste Generator</strong>. Switch to a Resource Seeker account to post new material requirements, or inspect open demand below.
+                            </div>
+
+                            <form id="reqForm" class="mb-4 pb-3 border-bottom p-3 rounded-3 bg-light border">
+                                <input type="hidden" id="editReqId">
+                                <div class="row g-2">
+                                    <div class="col-md-6 mb-1">
+                                        <label class="form-label small fw-semibold">Required Material Name *</label>
+                                        <input type="text" class="form-control form-control-sm" id="reqMaterial" required placeholder="e.g., Class F Fly Ash">
+                                    </div>
+                                    <div class="col-md-6 mb-1">
+                                        <label class="form-label small fw-semibold">Material Category *</label>
+                                        <select class="form-select form-select-sm" id="reqCategory" required></select>
+                                    </div>
+                                    <div class="col-md-3 mb-1">
+                                        <label class="form-label small fw-semibold">Quantity (t) *</label>
+                                        <input type="number" step="0.01" min="1" class="form-control form-control-sm" id="reqQty" required placeholder="180">
+                                    </div>
+                                    <div class="col-md-3 mb-1">
+                                        <label class="form-label small fw-semibold">Min Quality *</label>
+                                        <select class="form-select form-select-sm" id="reqGrade" required></select>
+                                    </div>
+                                    <div class="col-md-3 mb-1">
+                                        <label class="form-label small fw-semibold">Preferred Form</label>
+                                        <select class="form-select form-select-sm" id="reqFormSelect"></select>
+                                    </div>
+                                    <div class="col-md-3 mb-1">
+                                        <label class="form-label small fw-semibold">Min Purity (%)</label>
+                                        <input type="number" step="0.1" class="form-control form-control-sm" id="reqMinPurity" value="85">
+                                    </div>
+                                    <div class="col-md-3 mb-1">
+                                        <label class="form-label small fw-semibold">Max Budget (₹/t) *</label>
+                                        <input type="number" step="1" min="1" class="form-control form-control-sm" id="reqMaxBudget" required placeholder="1450">
+                                    </div>
+                                    <div class="col-md-3 mb-1">
+                                        <label class="form-label small fw-semibold">Virgin Price (₹/t)</label>
+                                        <input type="number" step="1" min="1" class="form-control form-control-sm" id="reqConvPrice" placeholder="2650">
+                                    </div>
+                                    <div class="col-md-3 mb-1">
+                                        <label class="form-label small fw-semibold">Preferred City *</label>
+                                        <input type="text" class="form-control form-control-sm" id="reqCity" required placeholder="Pimpri-Chinchwad">
+                                    </div>
+                                    <div class="col-md-3 mb-1">
+                                        <label class="form-label small fw-semibold">Preferred State *</label>
+                                        <input type="text" class="form-control form-control-sm" id="reqState" required placeholder="Maharashtra">
+                                    </div>
+                                </div>
+                                <div id="reqFormError" class="alert alert-danger py-2 small d-none mt-2"></div>
+                                <div class="d-flex gap-2 mt-2">
+                                    <button type="submit" class="btn btn-sm btn-w2w-primary px-3" id="saveReqBtn">
+                                        <i class="bi bi-plus-lg me-1"></i>Register Material Requirement
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="cancelReqEditBtn">Cancel Edit</button>
+                                </div>
+                            </form>
+
+                            <h3 class="h6 fw-bold mb-2">Registered Material Requirements</h3>
+                            <div class="table-responsive" style="max-height: 310px; overflow-y: auto;">
+                                <table class="table table-sm table-hover table-w2w mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Material &amp; Specs</th>
+                                            <th>Qty</th>
+                                            <th>Max Budget</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="reqTableBody">
+                                        <tr><td colspan="5" class="text-center py-3 text-muted">Loading requirements...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Registered Industries Directory -->
+                <div class="w2w-card">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 class="h6 fw-bold mb-0">Registered Industrial Network Directory</h2>
+                            <div class="small text-muted">Registered generator and seeker plants in MySQL</div>
+                        </div>
+                        <div class="input-group input-group-sm" style="width: 260px;">
+                            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" class="form-control" id="searchIndInput" placeholder="Filter by plant, sector, or city...">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-w2w mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Industry Name</th>
+                                    <th>Sector</th>
+                                    <th>Location</th>
+                                    <th>Contact</th>
+                                    <th>Listings / Needs</th>
+                                </tr>
+                            </thead>
+                            <tbody id="indDirectoryBody">
+                                <tr><td colspan="5" class="text-center py-3 text-muted">Loading directory...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/script.js"></script>
+    <script>
+        let currentUser = null;
+        let loadedRequirements = [];
+        let editingDesiredProps = {};
+
+        async function loadMeta() {
+            const meta = await W2W.apiFetch("/api/waste/meta");
+            const fill = (id, list) => {
+                document.getElementById(id).innerHTML = list
+                    .map((v) => `<option value="${W2W.escapeHtml(v)}">${W2W.escapeHtml(v)}</option>`)
+                    .join("");
+            };
+            fill("reqCategory", meta.categories);
+            fill("reqGrade", meta.quality_grades);
+            fill("reqFormSelect", meta.physical_forms);
+            document.getElementById("reqGrade").value = "Grade B";
+        }
+
+        async function loadMyIndustry() {
+            const data = await W2W.apiFetch("/api/industries/me");
+            const ind = data.industry;
+            if (ind) {
+                document.getElementById("industryId").value = ind.id;
+                document.getElementById("industryCardTitle").textContent = "Update Your Industry Profile";
+                document.getElementById("indName").value = ind.industry_name;
+                document.getElementById("indType").value = ind.industry_type;
+                document.getElementById("indAddress").value = ind.address;
+                document.getElementById("indCity").value = ind.city;
+                document.getElementById("indState").value = ind.state;
+                document.getElementById("indPincode").value = ind.pincode;
+                document.getElementById("indContactPerson").value = ind.contact_person;
+                document.getElementById("indContactEmail").value = ind.contact_email;
+                document.getElementById("indContactPhone").value = ind.contact_phone;
+                document.getElementById("reqCity").value = ind.city;
+                document.getElementById("reqState").value = ind.state;
+            } else {
+                document.getElementById("indContactPerson").value = currentUser.full_name || "";
+                document.getElementById("indContactEmail").value = currentUser.email || "";
+                document.getElementById("indContactPhone").value = currentUser.phone || "";
+            }
+        }
+
+        function resetReqForm() {
+            document.getElementById("reqForm").reset();
+            document.getElementById("editReqId").value = "";
+            editingDesiredProps = {};
+            document.getElementById("saveReqBtn").innerHTML = `<i class="bi bi-plus-lg me-1"></i>Register Material Requirement`;
+            document.getElementById("cancelReqEditBtn").classList.add("d-none");
+            document.getElementById("reqFormError").classList.add("d-none");
+            if (document.getElementById("reqGrade").options.length) {
+                document.getElementById("reqGrade").value = "Grade B";
+            }
+            if (document.getElementById("indCity").value) document.getElementById("reqCity").value = document.getElementById("indCity").value;
+            if (document.getElementById("indState").value) document.getElementById("reqState").value = document.getElementById("indState").value;
+        }
+
+        function populateReqEdit(req) {
+            document.getElementById("editReqId").value = req.id;
+            document.getElementById("reqMaterial").value = req.required_material;
+            document.getElementById("reqCategory").value = req.category;
+            document.getElementById("reqQty").value = req.required_quantity_tons;
+            document.getElementById("reqGrade").value = req.min_quality_grade;
+            if (req.preferred_form) document.getElementById("reqFormSelect").value = req.preferred_form;
+            document.getElementById("reqMaxBudget").value = req.max_budget_inr_per_ton;
+            document.getElementById("reqConvPrice").value = req.conventional_price_inr_per_ton || "";
+            document.getElementById("reqCity").value = req.preferred_city;
+            document.getElementById("reqState").value = req.preferred_state;
+            try {
+                editingDesiredProps = typeof req.desired_properties_json === "string"
+                    ? JSON.parse(req.desired_properties_json || "{}")
+                    : (req.desired_properties_json || {});
+                if (editingDesiredProps.min_purity_pct !== undefined) {
+                    document.getElementById("reqMinPurity").value = editingDesiredProps.min_purity_pct;
+                }
+            } catch {
+                editingDesiredProps = {};
+            }
+            document.getElementById("saveReqBtn").innerHTML = `<i class="bi bi-check2-circle me-1"></i>Update Requirement #${req.id}`;
+            document.getElementById("cancelReqEditBtn").classList.remove("d-none");
+        }
+
+        async function loadRequirements() {
+            const tbody = document.getElementById("reqTableBody");
+            const params = currentUser.role === "resource_seeker" ? "?mine=true" : "";
+            const data = await W2W.apiFetch(`/api/requirements${params}`);
+            const rows = data.requirements || [];
+            loadedRequirements = rows;
+            if (rows.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="5">
+                        <div class="empty-state py-4">
+                            <i class="bi bi-clipboard-check"></i>
+                            <div class="fw-semibold text-dark">No material requirements registered yet</div>
+                            <div class="small">Add a material requirement above to run AI compatibility matching.</div>
+                        </div>
+                    </td></tr>
+                `;
+                return;
+            }
+            tbody.innerHTML = rows.map((r) => `
+                <tr>
+                    <td>
+                        <div class="fw-semibold">${W2W.escapeHtml(r.required_material)}</div>
+                        <div class="small text-muted">${W2W.escapeHtml(r.industry_name)} · ${W2W.escapeHtml(r.category)} · ${W2W.escapeHtml(r.min_quality_grade)} · ${W2W.escapeHtml(r.preferred_city)}</div>
+                    </td>
+                    <td class="num fw-semibold">${W2W.fmtTons(r.required_quantity_tons)}</td>
+                    <td class="num">${W2W.fmtINR(r.max_budget_inr_per_ton)}/t</td>
+                    <td>${W2W.statusBadge(r.status)}</td>
+                    <td class="text-nowrap">
+                        <a href="/pages/matching_results.html?req_id=${r.id}" class="btn btn-sm btn-w2w-primary">
+                            <i class="bi bi-cpu me-1"></i>AI Match
+                        </a>
+                        ${(currentUser.role === "admin" || r.industry_id === currentUser.industry_id)
+                            ? `<button class="btn btn-sm btn-w2w-outline ms-1 edit-req-btn" data-id="${r.id}" title="Edit"><i class="bi bi-pencil"></i></button>
+                               <button class="btn btn-sm btn-outline-danger ms-1 del-req-btn" data-id="${r.id}" title="Delete"><i class="bi bi-trash"></i></button>`
+                            : ""
+                        }
+                    </td>
+                </tr>
+            `).join("");
+
+            document.querySelectorAll(".edit-req-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const row = loadedRequirements.find((r) => r.id === Number(btn.dataset.id));
+                    if (row) populateReqEdit(row);
+                });
+            });
+
+            document.querySelectorAll(".del-req-btn").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    const ok = await W2W.confirmDialog(
+                        "Delete Material Requirement",
+                        "Are you sure you want to remove this material requirement?",
+                        "Delete",
+                        "btn-danger"
+                    );
+                    if (!ok) return;
+                    try {
+                        await W2W.apiFetch(`/api/requirements/${btn.dataset.id}`, { method: "DELETE" });
+                        W2W.toast("Requirement deleted.", "success");
+                        await loadRequirements();
+                    } catch (err) {
+                        W2W.toast(err.message, "error");
+                    }
+                });
+            });
+        }
+
+        async function loadIndustryDirectory(search = "") {
+            const tbody = document.getElementById("indDirectoryBody");
+            const data = await W2W.apiFetch(`/api/industries?search=${encodeURIComponent(search)}`);
+            const rows = data.industries || [];
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-3 text-muted">No industries matched.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map((ind) => `
+                <tr>
+                    <td>
+                        <div class="fw-semibold">${W2W.escapeHtml(ind.industry_name)}</div>
+                        <div class="small text-muted">${W2W.escapeHtml(W2W.roleLabel(ind.owner_role))}</div>
+                    </td>
+                    <td class="small">${W2W.escapeHtml(ind.industry_type)}</td>
+                    <td class="small">${W2W.escapeHtml(ind.city)}, ${W2W.escapeHtml(ind.state)} - ${W2W.escapeHtml(ind.pincode)}</td>
+                    <td class="small">${W2W.escapeHtml(ind.contact_person)}<br><span class="text-muted">${W2W.escapeHtml(ind.contact_email)}</span></td>
+                    <td class="num small">${ind.waste_count} waste / ${ind.requirement_count} needs</td>
+                </tr>
+            `).join("");
+        }
+
+        document.getElementById("industryForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById("indFormError");
+            errBox.classList.add("d-none");
+            const indId = document.getElementById("industryId").value;
+            const payload = {
+                industry_name: document.getElementById("indName").value.trim(),
+                industry_type: document.getElementById("indType").value.trim(),
+                address: document.getElementById("indAddress").value.trim(),
+                city: document.getElementById("indCity").value.trim(),
+                state: document.getElementById("indState").value.trim(),
+                pincode: document.getElementById("indPincode").value.trim(),
+                contact_person: document.getElementById("indContactPerson").value.trim(),
+                contact_email: document.getElementById("indContactEmail").value.trim(),
+                contact_phone: document.getElementById("indContactPhone").value.trim(),
+            };
+            try {
+                if (indId) {
+                    await W2W.apiFetch(`/api/industries/${indId}`, { method: "PUT", body: JSON.stringify(payload) });
+                    W2W.toast("Industry profile updated.", "success");
+                } else {
+                    await W2W.apiFetch("/api/industries", { method: "POST", body: JSON.stringify(payload) });
+                    W2W.toast("Industry registered in MySQL!", "success");
+                    currentUser = await W2W.getCurrentUser();
+                    W2W.renderAppShell("industry", "Industry & Material Requirements", "Manage plant profiles and alternative raw-material demand", currentUser);
+                }
+                await loadMyIndustry();
+                await loadIndustryDirectory();
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove("d-none");
+            }
+        });
+
+        document.getElementById("cancelReqEditBtn").addEventListener("click", resetReqForm);
+
+        document.getElementById("reqForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById("reqFormError");
+            errBox.classList.add("d-none");
+            const editId = document.getElementById("editReqId").value;
+            const mergedDesired = {
+                ...editingDesiredProps,
+                min_purity_pct: Number(document.getElementById("reqMinPurity").value || 80),
+            };
+            const payload = {
+                required_material: document.getElementById("reqMaterial").value.trim(),
+                category: document.getElementById("reqCategory").value,
+                required_quantity_tons: document.getElementById("reqQty").value,
+                min_quality_grade: document.getElementById("reqGrade").value,
+                preferred_form: document.getElementById("reqFormSelect").value,
+                desired_properties_json: mergedDesired,
+                max_budget_inr_per_ton: document.getElementById("reqMaxBudget").value,
+                conventional_price_inr_per_ton: document.getElementById("reqConvPrice").value || "",
+                preferred_city: document.getElementById("reqCity").value.trim(),
+                preferred_state: document.getElementById("reqState").value.trim(),
+            };
+            try {
+                if (editId) {
+                    await W2W.apiFetch(`/api/requirements/${editId}`, { method: "PUT", body: JSON.stringify(payload) });
+                    W2W.toast(`Material requirement #${editId} updated!`, "success");
+                    resetReqForm();
+                    await loadRequirements();
+                } else {
+                    const res = await W2W.apiFetch("/api/requirements", { method: "POST", body: JSON.stringify(payload) });
+                    W2W.toast("Material requirement registered!", "success");
+                    resetReqForm();
+                    await loadRequirements();
+                    if (res.requirement?.id) {
+                        W2W.toast("Click 'AI Match' to rank compatible waste suppliers.", "info");
+                    }
+                }
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove("d-none");
+            }
+        });
+
+        document.getElementById("searchIndInput").addEventListener("input", (e) => {
+            loadIndustryDirectory(e.target.value.trim());
+        });
+
+        (async () => {
+            currentUser = await W2W.requireAuth();
+            if (!currentUser) return;
+            W2W.renderAppShell(
+                "industry",
+                "Industry & Material Requirements",
+                "Manage plant profiles and alternative raw-material demand",
+                currentUser
+            );
+            await loadMeta();
+            await loadMyIndustry();
+            if (currentUser.role === "waste_generator") {
+                document.getElementById("reqForm").classList.add("d-none");
+                document.getElementById("seekerOnlyNotice").classList.remove("d-none");
+            }
+            await loadRequirements();
+            await loadIndustryDirectory();
+        })();
+    </script>
+</body>
+</html>

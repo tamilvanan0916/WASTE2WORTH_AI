@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WASTE2WORTH AI — An intelligent industrial waste exchange ecosystem connecting waste generators with resource seekers through AI-powered material matching.">
+    <title>WASTE2WORTH AI — AI-Powered Industrial Waste-to-Resource Exchange</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg w2w-navbar sticky-top">
+        <div class="container py-1">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none min-w-0" href="/index.html">
+                <span class="brand-mark">W2W</span>
+                <div class="min-w-0 overflow-hidden">
+                    <span class="fw-bold brand-font text-dark d-block" style="font-size:1.05rem; line-height:1.1;">WASTE2WORTH AI</span>
+                    <small class="text-muted d-block text-truncate" style="font-size:0.72rem;">AI-Powered Industrial Waste-to-Resource Exchange</small>
+                </div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item"><a class="nav-link fw-medium" href="#workflow">How It Works</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="#ai-matching">AI Matching</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/pages/marketplace.html">Marketplace</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="#impact-preview">Impact</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/pages/dashboard.html" id="navDashboardLink">Dashboard</a></li>
+                    <li class="nav-item ms-lg-2" id="navAuthAction">
+                        <a class="btn btn-w2w-primary btn-sm px-3 py-2" href="#auth">Get Started</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <header class="hero-section py-5">
+        <div class="hero-grid-overlay"></div>
+        <div class="container py-lg-4 position-relative">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <div class="hero-kicker mb-3">
+                        <i class="bi bi-cpu-fill"></i>
+                        <span>One Industry's Waste. Another Industry's Resource.</span>
+                    </div>
+                    <h1 class="display-4 fw-bold mb-3" style="line-height: 1.12;">
+                        Transform Industrial Waste Into Valuable Resources.
+                    </h1>
+                    <p class="lead mb-4" style="color:#CBD5E1; max-width: 610px;">
+                        An intelligent industrial waste exchange ecosystem connecting waste generators with resource seekers through AI-powered material matching, transparent logistics cost modeling, and verified CO<sub>2</sub>e impact tracking.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <a href="/pages/marketplace.html" class="btn btn-w2w-primary btn-lg px-4">
+                            <i class="bi bi-shop me-2"></i>Explore Marketplace
+                        </a>
+                        <a href="#auth" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-arrow-right-circle me-2"></i>Get Started
+                        </a>
+                    </div>
+                    <div class="d-flex flex-wrap gap-4 small" style="color:#94A3B8;">
+                        <span><i class="bi bi-check-circle-fill text-success me-1"></i>Explainable 5-Factor AI Scoring</span>
+                        <span><i class="bi bi-check-circle-fill text-success me-1"></i>Live MySQL Inventory</span>
+                        <span><i class="bi bi-check-circle-fill text-success me-1"></i>Verified CO<sub>2</sub>e Accounting</span>
+                    </div>
+                </div>
+
+                <!-- Live Telemetry & Circular SVG Visual -->
+                <div class="col-lg-5">
+                    <div class="hero-visual-panel">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill" style="background:rgba(16,185,129,0.2); color:#A7F3D0; border:1px solid rgba(16,185,129,0.4);">
+                                    <i class="bi bi-activity me-1"></i>Live Exchange Network
+                                </span>
+                            </div>
+                            <span class="small" style="color:#D6A84F;"><i class="bi bi-database-check me-1"></i>MySQL Connected</span>
+                        </div>
+
+                        <div class="row g-3" id="liveOverviewGrid">
+                            <div class="col-6">
+                                <div class="hero-stat-card">
+                                    <div class="small text-uppercase" style="color:#94A3B8; font-size:0.7rem; letter-spacing:0.06em;">Registered Industries</div>
+                                    <div class="fw-bold num mt-1 text-white" style="font-size:clamp(1.15rem, 1.65vw, 1.6rem); white-space:nowrap;" id="ovIndustries">—</div>
+                                    <div class="small" style="color:#A7F3D0;">Generators &amp; Seekers</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="hero-stat-card">
+                                    <div class="small text-uppercase" style="color:#94A3B8; font-size:0.7rem; letter-spacing:0.06em;">Waste Streams</div>
+                                    <div class="fw-bold num mt-1 text-white" style="font-size:clamp(1.15rem, 1.65vw, 1.6rem); white-space:nowrap;" id="ovWasteCount">—</div>
+                                    <div class="small" style="color:#A7F3D0;">Across 7 categories</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="hero-stat-card">
+                                    <div class="small text-uppercase" style="color:#94A3B8; font-size:0.7rem; letter-spacing:0.06em;">Available Supply</div>
+                                    <div class="fw-bold num mt-1 text-white" style="font-size:clamp(1.15rem, 1.65vw, 1.6rem); white-space:nowrap;" id="ovTonnage">—</div>
+                                    <div class="small" style="color:#A7F3D0;">Ready for recovery</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="hero-stat-card">
+                                    <div class="small text-uppercase" style="color:#94A3B8; font-size:0.7rem; letter-spacing:0.06em;">Verified CO<sub>2</sub>e Saved</div>
+                                    <div class="fw-bold num mt-1" style="color:#D6A84F; font-size:clamp(1.15rem, 1.65vw, 1.6rem); white-space:nowrap;" id="ovCo2">—</div>
+                                    <div class="small" style="color:#A7F3D0;">Completed exchanges</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Symbiosis Visual Bar -->
+                        <div class="mt-3 p-3 rounded-3 d-flex align-items-center justify-content-between" style="background:rgba(16,24,40,0.45); border:1px solid rgba(255,255,255,0.08);">
+                            <div class="d-flex align-items-center gap-3">
+                                <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+                                    <circle cx="22" cy="22" r="20" stroke="#10B981" stroke-width="2" stroke-dasharray="4 3"/>
+                                    <circle cx="22" cy="22" r="11" fill="#123D32" stroke="#D6A84F" stroke-width="1.5"/>
+                                    <path d="M18 22L21 25L27 19" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <div>
+                                    <div class="small fw-semibold text-white">Automated Symbiosis Engine</div>
+                                    <div style="font-size:0.74rem; color:#94A3B8;">Material, Quality, Quantity, Distance &amp; Property Fit</div>
+                                </div>
+                            </div>
+                            <a href="#ai-matching" class="btn btn-sm btn-w2w-gold fw-bold">Inspect</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. How WASTE2WORTH AI Works -->
+    <section id="workflow" class="py-5 bg-white border-bottom">
+        <div class="container py-lg-2">
+            <div class="text-center mb-5">
+                <span class="section-eyebrow">End-to-End Symbiosis Lifecycle</span>
+                <h2 class="h2 fw-bold mb-2">How WASTE2WORTH AI Works</h2>
+                <p class="text-muted mx-auto" style="max-width:640px;">
+                    From raw industrial by-product listing to verified carbon reduction in five transparent, auditable stages.
+                </p>
+            </div>
+            <div class="row g-3 row-cols-1 row-cols-md-3 row-cols-lg-5">
+                <div class="col">
+                    <div class="process-step-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="process-step-num">01</span>
+                            <i class="bi bi-recycle fs-4 text-success"></i>
+                        </div>
+                        <h3 class="h6 fw-bold mb-2">Waste Registration</h3>
+                        <p class="small text-muted mb-0">
+                            Generators publish ash, slag, biomass, polymer, metal, or mineral lots with purity, moisture, and pricing.
+                        </p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="process-step-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="process-step-num">02</span>
+                            <i class="bi bi-cpu fs-4 text-success"></i>
+                        </div>
+                        <h3 class="h6 fw-bold mb-2">AI Analysis</h3>
+                        <p class="small text-muted mb-0">
+                            TF-IDF material similarity and physicochemical spec rules evaluate suitability against seeker requirements.
+                        </p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="process-step-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="process-step-num">03</span>
+                            <i class="bi bi-stars fs-4 text-warning"></i>
+                        </div>
+                        <h3 class="h6 fw-bold mb-2">Smart Matching</h3>
+                        <p class="small text-muted mb-0">
+                            Ranks live MySQL inventory and surfaces the Top 3 recommendations with full score breakdowns.
+                        </p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="process-step-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="process-step-num">04</span>
+                            <i class="bi bi-truck fs-4 text-success"></i>
+                        </div>
+                        <h3 class="h6 fw-bold mb-2">Industry Connection</h3>
+                        <p class="small text-muted mb-0">
+                            Seekers compare road freight estimates and net savings vs. virgin materials before submitting a request.
+                        </p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="process-step-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="process-step-num">05</span>
+                            <i class="bi bi-patch-check-fill fs-4 text-success"></i>
+                        </div>
+                        <h3 class="h6 fw-bold mb-2">Resource Exchange</h3>
+                        <p class="small text-muted mb-0">
+                            Suppliers approve and complete delivery, automatically deducting inventory and logging verified CO<sub>2</sub>e saved.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. AI-Powered Material Matching -->
+    <section id="ai-matching" class="py-5">
+        <div class="container py-lg-2">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-6">
+                    <span class="section-eyebrow">Explainable AI Recommendation Engine</span>
+                    <h2 class="h2 fw-bold mb-3">Transparent 100-Point Compatibility Scoring</h2>
+                    <p class="text-muted mb-4">
+                        Unlike opaque black-box recommendations, every WASTE2WORTH AI match computes deterministic, auditable sub-scores across five engineering and commercial dimensions:
+                    </p>
+                    <div class="w2w-card">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <span>Material &amp; Symbiosis Compatibility</span><span class="num text-success">30%</span>
+                            </div>
+                            <div class="progress progress-thin"><div class="progress-bar" style="width:100%"></div></div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <span>Quality Grade Suitability</span><span class="num text-success">20%</span>
+                            </div>
+                            <div class="progress progress-thin"><div class="progress-bar" style="width:70%"></div></div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <span>Physicochemical Properties &amp; Budget Fit</span><span class="num text-success">20%</span>
+                            </div>
+                            <div class="progress progress-thin"><div class="progress-bar" style="width:70%"></div></div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <span>Quantity Coverage</span><span class="num text-success">15%</span>
+                            </div>
+                            <div class="progress progress-thin"><div class="progress-bar" style="width:55%"></div></div>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <span>Road Corridor Proximity</span><span class="num text-success">15%</span>
+                            </div>
+                            <div class="progress progress-thin"><div class="progress-bar" style="width:55%"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="w2w-card border-0 shadow-sm" style="border-top:4px solid #123D32 !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="badge badge-soft-green mb-1">Excellent Match · Rank #1</span>
+                                <h3 class="h5 fw-bold mb-0">Class F Pulverized Fly Ash</h3>
+                                <div class="small text-muted">Deccan Thermal Plant · Pune &rarr; Pimpri-Chinchwad (~18 km)</div>
+                            </div>
+                            <div class="score-ring tier-excellent" style="--pct: 98;">
+                                <span class="score-ring-val num">98.5%</span>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-3 bg-light border small mb-3">
+                            <strong>AI Rationale:</strong> Exact category match (Coal &amp; Combustion Ash); Grade A exceeds min Grade B; 340 t covers 180 t requirement; high-proximity 18 km road corridor; within delivered budget.
+                        </div>
+                        <div class="row g-2 text-center">
+                            <div class="col-4">
+                                <div class="p-2 rounded bg-light border">
+                                    <div class="text-muted" style="font-size:0.72rem;">Est. Freight</div>
+                                    <div class="fw-bold num small">₹21,060</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded bg-light border">
+                                    <div class="text-muted" style="font-size:0.72rem;">Est. Net Savings</div>
+                                    <div class="fw-bold num small text-success">₹3,44,340 (72%)</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded bg-light border">
+                                    <div class="text-muted" style="font-size:0.72rem;">Potential CO<sub>2</sub>e</div>
+                                    <div class="fw-bold num small text-success">88.0 t Saved</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Industrial Waste Marketplace Preview -->
+    <section id="marketplace-preview" class="py-5 bg-white border-top border-bottom">
+        <div class="container py-lg-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <div>
+                    <span class="section-eyebrow">B2B Secondary Raw Materials</span>
+                    <h2 class="h2 fw-bold mb-1">Industrial Waste Marketplace</h2>
+                    <p class="text-muted mb-0">Explore 7 verified industrial by-product categories ready for circular procurement.</p>
+                </div>
+                <a href="/pages/marketplace.html" class="btn btn-w2w-primary">
+                    Browse Full Marketplace <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3">
+                    <a href="/pages/marketplace.html?category=Coal+%26+Combustion+Ash" class="text-decoration-none text-dark">
+                        <div class="w2w-card w2w-card-hover h-100">
+                            <div class="icon-box mb-3"><i class="bi bi-fire"></i></div>
+                            <h3 class="h6 fw-bold">Coal &amp; Combustion Ash</h3>
+                            <p class="small text-muted mb-0">Class F fly ash, bottom ash, pond ash, and FGD gypsum for cement &amp; bricks.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a href="/pages/marketplace.html?category=Metallurgical+Slag+%26+Dross" class="text-decoration-none text-dark">
+                        <div class="w2w-card w2w-card-hover h-100">
+                            <div class="icon-box icon-box-navy mb-3"><i class="bi bi-layers-half"></i></div>
+                            <h3 class="h6 fw-bold">Metallurgical Slag &amp; Dross</h3>
+                            <p class="small text-muted mb-0">GBFS, LD steel slag, copper slag, and aluminium dross for construction &amp; remelt.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a href="/pages/marketplace.html?category=Biomass+%26+Agro-Industrial+Waste" class="text-decoration-none text-dark">
+                        <div class="w2w-card w2w-card-hover h-100">
+                            <div class="icon-box mb-3"><i class="bi bi-flower1"></i></div>
+                            <h3 class="h6 fw-bold">Biomass &amp; Agro Waste</h3>
+                            <p class="small text-muted mb-0">Rice husk ash, sugarcane bagasse, biochar fines, and agro briquette fuel.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a href="/pages/marketplace.html?category=Industrial+Plastics+%26+Polymers" class="text-decoration-none text-dark">
+                        <div class="w2w-card w2w-card-hover h-100">
+                            <div class="icon-box icon-box-gold mb-3"><i class="bi bi-box-seam"></i></div>
+                            <h3 class="h6 fw-bold">Plastics &amp; Polymers</h3>
+                            <p class="small text-muted mb-0">Sorted HDPE regrind, LDPE film bales, PET flakes, and PP runner scrap.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <a href="/pages/marketplace.html?category=Scrap+Metals+%26+Foundry+Sand" class="text-decoration-none text-dark">
+                        <div class="w2w-card w2w-card-hover h-100">
+                            <div class="icon-box icon-box-gold mb-3"><i class="bi bi-nut"></i></div>
+                            <h3 class="h6 fw-bold">Scrap Metals &amp; Foundry Sand</h3>
+                            <p class="small text-muted mb-0">Reclaimed green silica sand, ferrous mill scale, cast iron turnings, and 6063 alloy trim.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <a href="/pages/marketplace.html?category=Construction+%26+Mineral+Waste" class="text-decoration-none text-dark">
+                        <div class="w2w-card w2w-card-hover h-100">
+                            <div class="icon-box icon-box-navy mb-3"><i class="bi bi-bricks"></i></div>
+                            <h3 class="h6 fw-bold">Construction &amp; Mineral Waste</h3>
+                            <p class="small text-muted mb-0">Recycled concrete aggregate, bauxite red mud, ceramic rejects, and marble dust.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-12 col-lg-4">
+                    <a href="/pages/marketplace.html?category=Chemical+%26+Process+By-products" class="text-decoration-none text-dark">
+                        <div class="w2w-card w2w-card-hover h-100">
+                            <div class="icon-box mb-3"><i class="bi bi-droplet-half"></i></div>
+                            <h3 class="h6 fw-bold">Chemical &amp; Process By-products</h3>
+                            <p class="small text-muted mb-0">Kraft paper lime sludge, chemical gypsum, recovered ethyl acetate, and alkali streams.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Environmental Impact & 6. Platform Benefits -->
+    <section id="impact-preview" class="py-5">
+        <div class="container py-lg-2">
+            <div class="row g-4 align-items-stretch">
+                <div class="col-lg-5">
+                    <div class="w2w-card h-100 text-white" style="background: linear-gradient(145deg, #123D32, #101828); border-color: #123D32;">
+                        <span class="badge rounded-pill mb-3" style="background:rgba(16,185,129,0.2); color:#A7F3D0; border:1px solid rgba(16,185,129,0.35);">
+                            Verified Environmental Accounting
+                        </span>
+                        <h2 class="h3 fw-bold mb-3">Measurable Landfill Diversion &amp; Carbon Reduction</h2>
+                        <p class="small mb-4" style="color:#CBD5E1;">
+                            Every completed exchange logs verified tonnage reused, landfill diversion efficiency, freight-adjusted CO<sub>2</sub>e savings, and realized cost reduction—strictly separated from unconfirmed potential pipeline metrics.
+                        </p>
+                        <div class="d-grid gap-2">
+                            <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.06);">
+                                <div class="small" style="color:#94A3B8;">Category Emission Factors</div>
+                                <div class="fw-bold">260 – 1,450 kg CO<sub>2</sub>e avoided / ton</div>
+                            </div>
+                            <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.06);">
+                                <div class="small" style="color:#94A3B8;">Freight Emission Deduction</div>
+                                <div class="fw-bold">0.062 kg CO<sub>2</sub>e / ton-km transparently deducted</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <span class="section-eyebrow">Platform Benefits</span>
+                    <h2 class="h2 fw-bold mb-3">Built for Modern Industrial Teams</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="w2w-card h-100">
+                                <div class="icon-box mb-2"><i class="bi bi-factory"></i></div>
+                                <h3 class="h6 fw-bold">For Waste Generators</h3>
+                                <p class="small text-muted mb-0">
+                                    Cut landfill tipping fees, monetize compliant industrial by-products, and track verified diversion records.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="w2w-card h-100">
+                                <div class="icon-box icon-box-gold mb-2"><i class="bi bi-currency-rupee"></i></div>
+                                <h3 class="h6 fw-bold">For Resource Seekers</h3>
+                                <p class="small text-muted mb-0">
+                                    Source specification-matched secondary raw materials locally and verify delivered cost savings before contracting.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="w2w-card h-100">
+                                <div class="icon-box icon-box-navy mb-2"><i class="bi bi-graph-up-arrow"></i></div>
+                                <h3 class="h6 fw-bold">For Sustainability Teams</h3>
+                                <p class="small text-muted mb-0">
+                                    Audit-ready Scope 3 &amp; circularity dashboards distinguishing projected inventory potential from completed exchanges.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="w2w-card h-100">
+                                <div class="icon-box mb-2"><i class="bi bi-shield-lock"></i></div>
+                                <h3 class="h6 fw-bold">Enterprise Security</h3>
+                                <p class="small text-muted mb-0">
+                                    Role-based permissions, hashed credentials, SQL parameterization, and full MySQL exchange audit trails.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Get Started / Authentication & Demo Access -->
+    <section id="auth" class="py-5 bg-white border-top">
+        <div class="container py-lg-2">
+            <div class="row g-4 align-items-stretch">
+                <div class="col-lg-6">
+                    <div class="w2w-card h-100 shadow-sm">
+                        <ul class="nav nav-pills mb-4" id="authTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="login-tab" data-bs-toggle="pill" data-bs-target="#login-pane" type="button">
+                                    Sign In
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="register-tab" data-bs-toggle="pill" data-bs-target="#register-pane" type="button">
+                                    Register Account
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <!-- Login Form -->
+                            <div class="tab-pane fade show active" id="login-pane">
+                                <h2 class="h5 fw-bold mb-1">Sign in to WASTE2WORTH AI</h2>
+                                <p class="text-muted small mb-3">Access your operations dashboard, AI matching engine, and exchange pipeline.</p>
+                                <form id="loginForm">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Work Email</label>
+                                        <input type="email" class="form-control" id="loginEmail" required placeholder="name@company.com">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Password</label>
+                                        <input type="password" class="form-control" id="loginPassword" required placeholder="Enter password">
+                                    </div>
+                                    <div id="loginError" class="alert alert-danger py-2 small d-none"></div>
+                                    <button type="submit" class="btn btn-w2w-primary w-100 py-2">
+                                        <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+                                    </button>
+                                </form>
+
+                                <div class="mt-4 pt-3 border-top">
+                                    <div class="small fw-semibold text-muted mb-2">
+                                        <i class="bi bi-key me-1"></i>Instant Demonstration Logins
+                                    </div>
+                                    <div class="d-grid gap-2 d-sm-flex">
+                                        <button type="button" class="btn btn-sm btn-w2w-outline flex-fill demo-login-btn"
+                                                data-email="generator@waste2worth.demo" data-pass="Demo@1234">
+                                            Waste Generator Demo
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-w2w-outline flex-fill demo-login-btn"
+                                                data-email="seeker@waste2worth.demo" data-pass="Demo@1234">
+                                            Resource Seeker Demo
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary flex-fill demo-login-btn"
+                                                data-email="admin@waste2worth.demo" data-pass="Admin@1234">
+                                            Admin Demo
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Registration Form -->
+                            <div class="tab-pane fade" id="register-pane">
+                                <h2 class="h5 fw-bold mb-1">Create Industrial Account</h2>
+                                <p class="text-muted small mb-3">Register as a Waste Generator or Resource Seeker and link your plant.</p>
+                                <form id="registerForm">
+                                    <div class="row g-2">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label small fw-semibold">Full Name *</label>
+                                            <input type="text" class="form-control" id="regName" required placeholder="e.g., Priya Deshmukh">
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label small fw-semibold">Role *</label>
+                                            <select class="form-select" id="regRole" required>
+                                                <option value="waste_generator">Waste Generator (Supplier)</option>
+                                                <option value="resource_seeker">Resource Seeker (Buyer)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label small fw-semibold">Email Address *</label>
+                                            <input type="email" class="form-control" id="regEmail" required placeholder="priya@plant.in">
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label small fw-semibold">Phone</label>
+                                            <input type="text" class="form-control" id="regPhone" placeholder="+91-9820012345">
+                                        </div>
+                                        <div class="col-12 mb-2">
+                                            <label class="form-label small fw-semibold">Password (min 6 chars) *</label>
+                                            <input type="password" class="form-control" id="regPassword" required minlength="6">
+                                        </div>
+                                    </div>
+                                    <div id="registerError" class="alert alert-danger py-2 small d-none mt-2"></div>
+                                    <button type="submit" class="btn btn-w2w-dark w-100 py-2 mt-2">
+                                        <i class="bi bi-person-plus me-1"></i>Register &amp; Continue
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Call-to-action Highlight Card -->
+                <div class="col-lg-6">
+                    <div class="w2w-card h-100 d-flex flex-column justify-content-between" style="background: linear-gradient(180deg, #F8FAFC 0%, #ECFDF5 100%);">
+                        <div>
+                            <span class="section-eyebrow">Ready to Launch</span>
+                            <h2 class="h4 fw-bold mb-3">Start Your Industrial Circular Exchange Today</h2>
+                            <p class="text-muted small mb-4">
+                                Log in with one click using our seeded Waste Generator or Resource Seeker accounts to walk through live material registration, AI compatibility matching, cost estimation, and verified CO<sub>2</sub>e tracking.
+                            </p>
+                            <div class="d-grid gap-3">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="icon-box"><i class="bi bi-database-check"></i></div>
+                                    <div>
+                                        <div class="fw-bold small">Real MySQL Database Integration</div>
+                                        <div class="small text-muted">112+ demonstration waste lots across 7 categories &amp; 20+ industrial cities.</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="icon-box icon-box-gold"><i class="bi bi-calculator"></i></div>
+                                    <div>
+                                        <div class="fw-bold small">Instant Cost &amp; Savings Modeling</div>
+                                        <div class="small text-muted">Transparent freight &amp; net savings vs. virgin raw-material procurement.</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="icon-box"><i class="bi bi-arrow-repeat"></i></div>
+                                    <div>
+                                        <div class="fw-bold small">Full 4-Stage Exchange Lifecycle</div>
+                                        <div class="small text-muted">Track requests seamlessly from Requested &rarr; Accepted &rarr; In Progress &rarr; Completed.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                            <span class="small text-muted">Want to browse listings first?</span>
+                            <a href="/pages/marketplace.html" class="btn btn-sm btn-w2w-outline">
+                                <i class="bi bi-shop me-1"></i>Open Marketplace
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Professional Footer -->
+    <footer class="py-4" style="background-color:#101828; color:#CBD5E1;">
+        <div class="container">
+            <div class="row g-3 align-items-center justify-content-between">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="brand-mark" style="width:30px; height:30px; font-size:0.75rem;">W2W</span>
+                        <strong class="text-white brand-font">WASTE2WORTH AI</strong>
+                    </div>
+                    <div class="small" style="color:#94A3B8;">AI-Powered Industrial Waste-to-Resource Exchange</div>
+                </div>
+                <div class="col-md-6 text-md-end small">
+                    <div class="mb-1">
+                        <a href="#workflow" class="text-decoration-none me-3" style="color:#CBD5E1;">How It Works</a>
+                        <a href="/pages/marketplace.html" class="text-decoration-none me-3" style="color:#CBD5E1;">Marketplace</a>
+                        <a href="/pages/dashboard.html" class="text-decoration-none me-3" style="color:#CBD5E1;">Dashboard</a>
+                        <a href="#auth" class="text-decoration-none" style="color:#10B981;">Sign In</a>
+                    </div>
+                    <div style="color:#94A3B8;">Developed for Team NEXA · One Industry's Waste. Another Industry's Resource.</div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/script.js"></script>
+    <script>
+        async function loadLandingOverview() {
+            try {
+                const data = await W2W.apiFetch("/api/dashboard/public-overview");
+                const ov = data.overview || {};
+                document.getElementById("ovIndustries").textContent = W2W.fmtNumber(ov.registered_industries);
+                document.getElementById("ovWasteCount").textContent = W2W.fmtNumber(ov.total_waste_records);
+                document.getElementById("ovTonnage").textContent = W2W.fmtTons(ov.available_tonnage);
+                document.getElementById("ovCo2").textContent = W2W.fmtCO2(ov.verified_co2e_saved_kg);
+            } catch (err) {
+                console.warn("Overview fetch failed:", err.message);
+            }
+        }
+
+        async function checkAlreadySignedIn() {
+            const user = await W2W.getCurrentUser();
+            if (user) {
+                const navAuth = document.getElementById("navAuthAction");
+                navAuth.innerHTML = `
+                    <div class="d-flex align-items-center gap-2">
+                        <a class="btn btn-w2w-primary btn-sm px-3" href="/pages/dashboard.html">
+                            Dashboard (${W2W.escapeHtml(user.full_name.split(" ")[0])})
+                        </a>
+                        <button class="btn btn-outline-secondary btn-sm" id="landingLogoutBtn">Logout</button>
+                    </div>
+                `;
+                document.getElementById("landingLogoutBtn")?.addEventListener("click", W2W.logout);
+            }
+        }
+
+        async function performLogin(email, password) {
+            const errBox = document.getElementById("loginError");
+            errBox.classList.add("d-none");
+            try {
+                await W2W.apiFetch("/api/auth/login", {
+                    method: "POST",
+                    body: JSON.stringify({ email, password }),
+                });
+                W2W.toast("Signed in successfully!", "success");
+                window.location.href = "/pages/dashboard.html";
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove("d-none");
+            }
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            await performLogin(
+                document.getElementById("loginEmail").value.trim(),
+                document.getElementById("loginPassword").value
+            );
+        });
+
+        document.querySelectorAll(".demo-login-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                const email = btn.dataset.email;
+                const pass = btn.dataset.pass;
+                document.getElementById("loginEmail").value = email;
+                document.getElementById("loginPassword").value = pass;
+                await performLogin(email, pass);
+            });
+        });
+
+        document.getElementById("registerForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById("registerError");
+            errBox.classList.add("d-none");
+            try {
+                await W2W.apiFetch("/api/auth/register", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        full_name: document.getElementById("regName").value.trim(),
+                        role: document.getElementById("regRole").value,
+                        email: document.getElementById("regEmail").value.trim(),
+                        phone: document.getElementById("regPhone").value.trim(),
+                        password: document.getElementById("regPassword").value,
+                    }),
+                });
+                W2W.toast("Account created! Complete your industry profile next.", "success");
+                window.location.href = "/pages/industry_registration.html";
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove("d-none");
+            }
+        });
+
+        loadLandingOverview();
+        checkAlreadySignedIn();
+    </script>
+</body>
+</html>

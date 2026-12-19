@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WASTE2WORTH AI — AI-Powered Industrial Waste-to-Resource Exchange">
+    <title>Waste Registration — WASTE2WORTH AI | AI-Powered Industrial Waste-to-Resource Exchange</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-layout">
+        <div id="app-sidebar-host"></div>
+        <div class="app-main">
+            <div id="app-topbar-host"></div>
+
+            <main class="app-content">
+                <div id="roleNotice" class="alert alert-info d-none mb-3"></div>
+
+                <div class="row g-4">
+                    <!-- Sectioned Waste Registration Form -->
+                    <div class="col-lg-5" id="wasteFormCol">
+                        <div class="w2w-card">
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                                <div>
+                                    <h2 class="h6 fw-bold mb-0" id="formTitle">Register Industrial Waste Material</h2>
+                                    <div class="small text-muted">Fields marked * are required for AI compatibility matching</div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="cancelEditBtn">Cancel</button>
+                            </div>
+                            <form id="wasteForm">
+                                <input type="hidden" id="editWasteId">
+
+                                <!-- Section 1 -->
+                                <div class="p-3 rounded-3 bg-light border mb-3">
+                                    <div class="small fw-bold text-uppercase text-muted mb-2">1. Material Identity</div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold">Waste Material Name *</label>
+                                        <input type="text" class="form-control form-control-sm" id="materialName" required placeholder="e.g., Class F Pulverized Fly Ash">
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-md-7">
+                                            <label class="form-label small fw-semibold">Material Category *</label>
+                                            <select class="form-select form-select-sm" id="category" required></select>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <label class="form-label small fw-semibold">Physical Form *</label>
+                                            <select class="form-select form-select-sm" id="physicalForm" required></select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Section 2 -->
+                                <div class="p-3 rounded-3 bg-light border mb-3">
+                                    <div class="small fw-bold text-uppercase text-muted mb-2">2. Volume, Quality &amp; Pricing</div>
+                                    <div class="row g-2">
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold">Quantity (t) *</label>
+                                            <input type="number" step="0.01" min="0.1" class="form-control form-control-sm" id="quantityTons" required placeholder="150">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold">Quality Grade *</label>
+                                            <select class="form-select form-select-sm" id="qualityGrade" required></select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold">Price (₹/t)</label>
+                                            <input type="number" step="1" min="0" class="form-control form-control-sm" id="unitPrice" value="650">
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <label class="form-label small fw-semibold">Availability Status</label>
+                                        <select class="form-select form-select-sm" id="availabilityStatus"></select>
+                                    </div>
+                                </div>
+
+                                <!-- Section 3 -->
+                                <div class="p-3 rounded-3 bg-light border mb-3">
+                                    <div class="small fw-bold text-uppercase text-muted mb-2">3. Location &amp; Technical Properties</div>
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold">City *</label>
+                                            <input type="text" class="form-control form-control-sm" id="locationCity" required placeholder="Pune">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold">State *</label>
+                                            <input type="text" class="form-control form-control-sm" id="locationState" required placeholder="Maharashtra">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold">Pincode</label>
+                                            <input type="text" class="form-control form-control-sm" id="pincode" placeholder="411026">
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-6">
+                                            <label class="form-label small fw-semibold">Purity (%)</label>
+                                            <input type="number" step="0.1" min="0" max="100" class="form-control form-control-sm" id="propPurity" value="90.0">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label small fw-semibold">Moisture (%)</label>
+                                            <input type="number" step="0.1" min="0" max="100" class="form-control form-control-sm" id="propMoisture" value="2.0">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label small fw-semibold">Technical Specifications Summary</label>
+                                        <textarea class="form-control form-control-sm" rows="2" id="propertiesSummary" placeholder="e.g., Dry ESP fly ash, SiO2 58%, LOI 2.1%, suitable for cement &amp; bricks"></textarea>
+                                    </div>
+                                </div>
+
+                                <div id="wasteFormError" class="alert alert-danger py-2 small d-none"></div>
+                                <button type="submit" class="btn btn-w2w-primary w-100 py-2" id="saveWasteBtn">
+                                    <i class="bi bi-plus-circle me-1"></i>Save Waste Material
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- My Waste Inventory List & Search -->
+                    <div class="col-lg-7" id="wasteListCol">
+                        <div class="w2w-card">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div>
+                                    <h2 class="h6 fw-bold mb-0" id="listHeading">Registered Waste Inventory</h2>
+                                    <div class="small text-muted">Search, edit, or delete MySQL waste material records</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <div class="input-group input-group-sm" style="width: 230px;">
+                                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                                        <input type="text" class="form-control" id="searchWasteInput" placeholder="Search name, category, city...">
+                                    </div>
+                                    <button class="btn btn-sm btn-w2w-outline" id="searchWasteBtn">Search</button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover table-w2w mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Material</th>
+                                            <th>Qty &amp; Price</th>
+                                            <th>Grade</th>
+                                            <th>Location</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="wasteTableBody">
+                                        <tr><td colspan="6" class="text-center py-4 text-muted">Loading waste records...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/script.js"></script>
+    <script>
+        let currentUser = null;
+        let loadedRows = [];
+        let editingWasteProps = {};
+
+        async function loadMeta() {
+            const meta = await W2W.apiFetch("/api/waste/meta");
+            const fill = (id, list) => {
+                document.getElementById(id).innerHTML = list
+                    .map((v) => `<option value="${W2W.escapeHtml(v)}">${W2W.escapeHtml(v)}</option>`)
+                    .join("");
+            };
+            fill("category", meta.categories);
+            fill("physicalForm", meta.physical_forms);
+            fill("qualityGrade", meta.quality_grades);
+            fill("availabilityStatus", meta.availability_statuses);
+            document.getElementById("availabilityStatus").value = "available";
+            document.getElementById("qualityGrade").value = "Grade A";
+        }
+
+        function resetForm() {
+            document.getElementById("wasteForm").reset();
+            document.getElementById("editWasteId").value = "";
+            editingWasteProps = {};
+            document.getElementById("formTitle").textContent = "Register Industrial Waste Material";
+            document.getElementById("saveWasteBtn").innerHTML = `<i class="bi bi-plus-circle me-1"></i>Save Waste Material`;
+            document.getElementById("cancelEditBtn").classList.add("d-none");
+            document.getElementById("wasteFormError").classList.add("d-none");
+            if (document.getElementById("availabilityStatus").options.length) {
+                document.getElementById("availabilityStatus").value = "available";
+            }
+            if (document.getElementById("qualityGrade").options.length) {
+                document.getElementById("qualityGrade").value = "Grade A";
+            }
+            if (currentUser?.city) document.getElementById("locationCity").value = currentUser.city;
+            if (currentUser?.state) document.getElementById("locationState").value = currentUser.state;
+        }
+
+        function populateEdit(row) {
+            document.getElementById("editWasteId").value = row.id;
+            document.getElementById("materialName").value = row.material_name;
+            document.getElementById("category").value = row.category;
+            document.getElementById("physicalForm").value = row.physical_form;
+            document.getElementById("quantityTons").value = row.quantity_tons;
+            document.getElementById("qualityGrade").value = row.quality_grade;
+            document.getElementById("unitPrice").value = row.unit_price_inr_per_ton;
+            document.getElementById("locationCity").value = row.location_city;
+            document.getElementById("locationState").value = row.location_state;
+            document.getElementById("pincode").value = row.pincode || "";
+            document.getElementById("propertiesSummary").value = row.properties_summary || "";
+            document.getElementById("availabilityStatus").value = row.availability_status;
+
+            try {
+                const props = typeof row.properties_json === "string"
+                    ? JSON.parse(row.properties_json || "{}")
+                    : (row.properties_json || {});
+                editingWasteProps = props;
+                if (props.purity_pct !== undefined) document.getElementById("propPurity").value = props.purity_pct;
+                if (props.moisture_pct !== undefined) document.getElementById("propMoisture").value = props.moisture_pct;
+            } catch {
+                editingWasteProps = {};
+            }
+
+            document.getElementById("formTitle").textContent = `Edit Waste Lot #${row.id}`;
+            document.getElementById("saveWasteBtn").innerHTML = `<i class="bi bi-check2-circle me-1"></i>Update Waste Material`;
+            document.getElementById("cancelEditBtn").classList.remove("d-none");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        async function loadWasteRows() {
+            const tbody = document.getElementById("wasteTableBody");
+            const search = document.getElementById("searchWasteInput").value.trim();
+            const isAdmin = currentUser.role === "admin";
+            const isGenerator = currentUser.role === "waste_generator";
+
+            const params = new URLSearchParams();
+            if (isGenerator) params.set("mine", "true");
+            if (search) params.set("search", search);
+
+            const data = await W2W.apiFetch(`/api/waste?${params.toString()}`);
+            loadedRows = data.waste_materials || [];
+            if (loadedRows.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="6">
+                        <div class="empty-state py-4">
+                            <i class="bi bi-recycle"></i>
+                            <div class="fw-semibold text-dark">No waste records found</div>
+                            <div class="small">Use the registration form to list an industrial by-product stream.</div>
+                        </div>
+                    </td></tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = loadedRows.map((w) => {
+                const canModify = isAdmin || (isGenerator && w.industry_id === currentUser.industry_id);
+                return `
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">${W2W.escapeHtml(w.material_name)}</div>
+                            <div class="small text-muted">${W2W.escapeHtml(w.category)} · ${W2W.escapeHtml(w.physical_form)}</div>
+                        </td>
+                        <td class="num">
+                            <div class="fw-semibold">${W2W.fmtTons(w.quantity_tons)}</div>
+                            <div class="small text-muted">${W2W.fmtINR(w.unit_price_inr_per_ton)}/t</div>
+                        </td>
+                        <td><span class="badge badge-soft-slate">${W2W.escapeHtml(w.quality_grade)}</span></td>
+                        <td class="small">${W2W.escapeHtml(w.location_city)}, ${W2W.escapeHtml(w.location_state)}</td>
+                        <td>${W2W.statusBadge(w.availability_status)}</td>
+                        <td class="text-nowrap">
+                            ${canModify ? `
+                                <button class="btn btn-sm btn-w2w-outline me-1 edit-waste-btn" data-id="${w.id}" title="Edit"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger delete-waste-btn" data-id="${w.id}" title="Delete"><i class="bi bi-trash"></i></button>
+                            ` : `<span class="small text-muted">View only</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            document.querySelectorAll(".edit-waste-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const row = loadedRows.find((r) => r.id === Number(btn.dataset.id));
+                    if (row) populateEdit(row);
+                });
+            });
+
+            document.querySelectorAll(".delete-waste-btn").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    const id = btn.dataset.id;
+                    const ok = await W2W.confirmDialog(
+                        "Delete Waste Listing",
+                        `Are you sure you want to permanently remove waste material #${id}?`,
+                        "Delete",
+                        "btn-danger"
+                    );
+                    if (!ok) return;
+                    try {
+                        await W2W.apiFetch(`/api/waste/${id}`, { method: "DELETE" });
+                        W2W.toast("Waste material deleted.", "success");
+                        await loadWasteRows();
+                    } catch (err) {
+                        W2W.toast(err.message, "error");
+                    }
+                });
+            });
+        }
+
+        document.getElementById("wasteForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById("wasteFormError");
+            errBox.classList.add("d-none");
+            const saveBtn = document.getElementById("saveWasteBtn");
+            const prevHtml = saveBtn.innerHTML;
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Saving...`;
+
+            const editId = document.getElementById("editWasteId").value;
+            const payload = {
+                material_name: document.getElementById("materialName").value.trim(),
+                category: document.getElementById("category").value,
+                physical_form: document.getElementById("physicalForm").value,
+                quantity_tons: document.getElementById("quantityTons").value,
+                quality_grade: document.getElementById("qualityGrade").value,
+                unit_price_inr_per_ton: document.getElementById("unitPrice").value || 0,
+                location_city: document.getElementById("locationCity").value.trim(),
+                location_state: document.getElementById("locationState").value.trim(),
+                pincode: document.getElementById("pincode").value.trim(),
+                properties_json: {
+                    ...editingWasteProps,
+                    purity_pct: Number(document.getElementById("propPurity").value || 0),
+                    moisture_pct: Number(document.getElementById("propMoisture").value || 0),
+                },
+                properties_summary: document.getElementById("propertiesSummary").value.trim(),
+                availability_status: document.getElementById("availabilityStatus").value,
+            };
+
+            try {
+                if (editId) {
+                    await W2W.apiFetch(`/api/waste/${editId}`, { method: "PUT", body: JSON.stringify(payload) });
+                    W2W.toast("Waste material updated in MySQL.", "success");
+                } else {
+                    await W2W.apiFetch("/api/waste", { method: "POST", body: JSON.stringify(payload) });
+                    W2W.toast("Waste material saved to MySQL.", "success");
+                }
+                resetForm();
+                await loadWasteRows();
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove("d-none");
+                saveBtn.innerHTML = prevHtml;
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
+
+        document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+        document.getElementById("searchWasteBtn").addEventListener("click", loadWasteRows);
+        document.getElementById("searchWasteInput").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                loadWasteRows();
+            }
+        });
+
+        (async () => {
+            currentUser = await W2W.requireAuth();
+            if (!currentUser) return;
+            W2W.renderAppShell(
+                "waste",
+                "Industrial Waste Registration",
+                "Register, edit, search, and manage secondary by-product inventory in MySQL",
+                currentUser
+            );
+            await loadMeta();
+            resetForm();
+
+            if (currentUser.role === "resource_seeker") {
+                document.getElementById("wasteFormCol").classList.add("d-none");
+                document.getElementById("wasteListCol").className = "col-12";
+                document.getElementById("listHeading").textContent = "Platform Waste Listings (Read-Only for Resource Seekers)";
+                const notice = document.getElementById("roleNotice");
+                notice.classList.remove("d-none");
+                notice.innerHTML = `Signed in as <strong>Resource Seeker</strong>. You can register your <strong>Material Requirements</strong> on the <a href="/pages/industry_registration.html" class="fw-bold">Industry &amp; Needs</a> page or browse &amp; request materials in the <a href="/pages/marketplace.html" class="fw-bold">Marketplace</a>.`;
+            }
+            await loadWasteRows();
+        })();
+    </script>
+</body>
+</html>

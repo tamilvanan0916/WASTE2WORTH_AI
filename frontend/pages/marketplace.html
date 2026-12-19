@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WASTE2WORTH AI — AI-Powered Industrial Waste-to-Resource Exchange">
+    <title>Industrial Waste Marketplace — WASTE2WORTH AI | AI-Powered Industrial Waste-to-Resource Exchange</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/style.css" rel="stylesheet">
+</head>
+<body>
+    <div id="publicNavHost"></div>
+
+    <div class="app-layout" id="appShellLayout">
+        <div id="app-sidebar-host"></div>
+        <div class="app-main">
+            <div id="app-topbar-host"></div>
+
+            <main class="app-content">
+                <!-- Search & Multi-Criteria Filter Bar -->
+                <div class="w2w-card mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <div>
+                            <h2 class="h6 fw-bold mb-0"><i class="bi bi-funnel me-1 text-success"></i>Search &amp; Filter Secondary Materials</h2>
+                            <div class="small text-muted">Filter live MySQL waste streams by category, location, tonnage range, quality grade, and sort order</div>
+                        </div>
+                        <a href="/pages/matching_results.html" class="btn btn-sm btn-w2w-outline">
+                            <i class="bi bi-cpu me-1"></i>AI Compatibility Matcher
+                        </a>
+                    </div>
+                    <form id="filterForm" class="row g-3 align-items-start">
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label small fw-semibold">Search Material or Plant</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" class="form-control" id="fSearch" placeholder="Fly ash, slag, HDPE...">
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label small fw-semibold">Category</label>
+                            <select class="form-select form-select-sm" id="fCategory">
+                                <option value="">All Categories</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label small fw-semibold">City / State</label>
+                            <input type="text" class="form-control form-control-sm" id="fLocation" placeholder="Pune, Gujarat...">
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label class="form-label small fw-semibold">Min Qty (t)</label>
+                            <input type="number" class="form-control form-control-sm" id="fMinQty" placeholder="50">
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label class="form-label small fw-semibold">Max Qty (t)</label>
+                            <input type="number" class="form-control form-control-sm" id="fMaxQty" placeholder="500">
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label class="form-label small fw-semibold">Quality Grade</label>
+                            <select class="form-select form-select-sm" id="fGrade">
+                                <option value="">All Grades</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-3">
+                            <label class="form-label small fw-semibold">Sort By</label>
+                            <select class="form-select form-select-sm" id="fSort">
+                                <option value="newest">Newest First</option>
+                                <option value="qty_desc">Quantity: High &rarr; Low</option>
+                                <option value="price_asc">Price: Low &rarr; High</option>
+                                <option value="price_desc">Price: High &rarr; Low</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-xl-3 d-flex justify-content-xl-end gap-2 align-self-end">
+                            <button type="button" class="btn btn-sm btn-outline-secondary flex-fill flex-xl-grow-0" id="resetFilterBtn">
+                                <i class="bi bi-x-circle me-1"></i>Reset
+                            </button>
+                            <button type="submit" class="btn btn-sm btn-w2w-primary px-4 flex-fill flex-xl-grow-0">
+                                <i class="bi bi-check2 me-1"></i>Apply
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Results Count -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="small fw-semibold text-muted" id="marketCount">Loading marketplace listings...</div>
+                </div>
+
+                <!-- Listings Grid -->
+                <div class="row g-3" id="marketGrid">
+                    <div class="col-md-4"><div class="w2w-card"><div class="skeleton-line mb-2"></div><div class="skeleton-line" style="width:65%;"></div></div></div>
+                    <div class="col-md-4"><div class="w2w-card"><div class="skeleton-line mb-2"></div><div class="skeleton-line" style="width:65%;"></div></div></div>
+                    <div class="col-md-4"><div class="w2w-card"><div class="skeleton-line mb-2"></div><div class="skeleton-line" style="width:65%;"></div></div></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Material Details & Exchange Request Modal -->
+    <div class="modal fade" id="exchangeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header" style="background:#F8FAFC;">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="modalMaterialTitle">Material Details</h5>
+                        <div class="small text-muted" id="modalCategorySub"></div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border h-100">
+                                <div class="small fw-bold text-uppercase text-muted mb-2"><i class="bi bi-box me-1"></i>Material Specifications</div>
+                                <div id="modalMaterialSpecs" class="small"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3 border h-100">
+                                <div class="small fw-bold text-uppercase text-muted mb-2"><i class="bi bi-building me-1"></i>Supplier Industry Details</div>
+                                <div id="modalSupplierSpecs" class="small"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="modalAuthNotice" class="alert alert-warning small d-none">
+                        Please <a href="/index.html#auth" class="fw-bold">sign in</a> and register an industry profile to calculate live logistics and submit an exchange request.
+                    </div>
+                    <div id="modalOwnListingNotice" class="alert alert-info small d-none">
+                        This material belongs to your facility. Exchange requests can only be submitted by another industry.
+                    </div>
+
+                    <form id="exchangeSubmitForm" class="border-top pt-3">
+                        <input type="hidden" id="modalWasteId">
+                        <h6 class="fw-bold mb-2">Request Resource Exchange &amp; Preview Logistics</h6>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Quantity (Tons) *</label>
+                                <input type="number" step="0.01" min="1" class="form-control form-control-sm" id="exQty" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Transport Rate (₹/t-km)</label>
+                                <input type="number" step="0.25" min="1" class="form-control form-control-sm" id="exRate" value="6.50">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Virgin Material Benchmark (₹/t)</label>
+                                <input type="number" step="10" min="0" class="form-control form-control-sm" id="exConvPrice">
+                            </div>
+                            <div class="col-12 mt-2">
+                                <label class="form-label small fw-semibold">Dispatch Notes / Specifications</label>
+                                <input type="text" class="form-control form-control-sm" id="exNotes" placeholder="e.g., Bulk tipper delivery in 2 batches">
+                            </div>
+                        </div>
+                        <div class="estimate-note mt-3" id="modalLivePreview">
+                            Enter quantity to calculate estimated freight and savings.
+                        </div>
+                        <div id="modalExchangeError" class="alert alert-danger py-2 small d-none mt-2"></div>
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-w2w-primary btn-sm px-4" id="submitExBtn">
+                                <i class="bi bi-send-check me-1"></i>Submit Exchange Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/script.js"></script>
+    <script>
+        let currentUser = null;
+        let selectedWaste = null;
+        let rawListings = [];
+        const modal = new bootstrap.Modal(document.getElementById("exchangeModal"));
+
+        async function loadMetaFilters() {
+            const meta = await W2W.apiFetch("/api/waste/meta");
+            const catSel = document.getElementById("fCategory");
+            meta.categories.forEach((c) => {
+                const opt = document.createElement("option");
+                opt.value = c;
+                opt.textContent = c;
+                catSel.appendChild(opt);
+            });
+            const gradeSel = document.getElementById("fGrade");
+            meta.quality_grades.forEach((g) => {
+                const opt = document.createElement("option");
+                opt.value = g;
+                opt.textContent = g;
+                gradeSel.appendChild(opt);
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const preCat = urlParams.get("category");
+            if (preCat && meta.categories.includes(preCat)) {
+                catSel.value = preCat;
+            }
+        }
+
+        function sortListings(list) {
+            const sortVal = document.getElementById("fSort").value;
+            const copy = [...list];
+            if (sortVal === "price_asc") {
+                copy.sort((a, b) => Number(a.unit_price_inr_per_ton) - Number(b.unit_price_inr_per_ton));
+            } else if (sortVal === "price_desc") {
+                copy.sort((a, b) => Number(b.unit_price_inr_per_ton) - Number(a.unit_price_inr_per_ton));
+            } else if (sortVal === "qty_desc") {
+                copy.sort((a, b) => Number(b.quantity_tons) - Number(a.quantity_tons));
+            }
+            return copy;
+        }
+
+        function renderListings() {
+            const list = sortListings(rawListings);
+            document.getElementById("marketCount").textContent = `Showing ${list.length} available industrial waste stream(s)`;
+            const grid = document.getElementById("marketGrid");
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12">
+                        <div class="w2w-card empty-state">
+                            <i class="bi bi-search"></i>
+                            <div class="fw-semibold text-dark mb-1">No matching materials found</div>
+                            <div class="small mb-3">Try broadening your search keywords, location, or quantity range.</div>
+                            <button type="button" class="btn btn-sm btn-w2w-outline" onclick="document.getElementById('resetFilterBtn').click()">Reset All Filters</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map((w) => {
+                const vis = W2W.categoryVisual(w.category);
+                return `
+                    <div class="col-md-6 col-xl-4">
+                        <div class="w2w-card w2w-card-hover h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="cat-banner" style="background:${vis.bg}; color:${vis.color};">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi ${vis.icon} fs-5"></i>
+                                        <span class="small fw-bold">${W2W.escapeHtml(vis.tag)}</span>
+                                    </div>
+                                    <div class="d-flex gap-1">
+                                        ${W2W.statusBadge(w.availability_status)}
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                    <span class="small fw-semibold text-success">${W2W.escapeHtml(w.category)}</span>
+                                    <span class="badge badge-soft-slate">${W2W.escapeHtml(w.quality_grade)}</span>
+                                </div>
+                                <h3 class="h6 fw-bold mb-1">${W2W.escapeHtml(w.material_name)}</h3>
+                                <div class="small text-muted mb-2">
+                                    <i class="bi bi-building me-1"></i>${W2W.escapeHtml(w.industry_name)}
+                                </div>
+                                <p class="small text-muted mb-3">${W2W.escapeHtml(w.properties_summary || w.physical_form)}</p>
+                            </div>
+                            <div>
+                                <div class="row g-2 bg-light rounded-3 border p-2 mb-3 small">
+                                    <div class="col-6">
+                                        <div class="text-muted" style="font-size:0.74rem;">Available Volume</div>
+                                        <div class="fw-bold num">${W2W.fmtTons(w.quantity_tons)}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-muted" style="font-size:0.74rem;">Est. Unit Price</div>
+                                        <div class="fw-bold num">${W2W.fmtINR(w.unit_price_inr_per_ton)}/t</div>
+                                    </div>
+                                    <div class="col-12 border-top pt-1 mt-1 text-muted">
+                                        <i class="bi bi-geo-alt-fill text-success me-1"></i>${W2W.escapeHtml(w.location_city)}, ${W2W.escapeHtml(w.location_state)} · ${W2W.escapeHtml(w.physical_form)}
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-w2w-outline flex-fill open-detail-btn" data-id="${w.id}">
+                                        <i class="bi bi-eye me-1"></i>View Details
+                                    </button>
+                                    <button class="btn btn-sm btn-w2w-primary flex-fill open-detail-btn" data-id="${w.id}">
+                                        <i class="bi bi-send me-1"></i>Request Exchange
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            document.querySelectorAll(".open-detail-btn").forEach((btn) => {
+                btn.addEventListener("click", () => openDetailModal(Number(btn.dataset.id)));
+            });
+        }
+
+        async function loadMarketplace() {
+            const params = new URLSearchParams();
+            params.set("status", "available");
+            const s = document.getElementById("fSearch").value.trim();
+            const c = document.getElementById("fCategory").value;
+            const l = document.getElementById("fLocation").value.trim();
+            const q = document.getElementById("fMinQty").value.trim();
+            const qMax = document.getElementById("fMaxQty").value.trim();
+            const g = document.getElementById("fGrade").value;
+            if (s) params.set("search", s);
+            if (c) params.set("category", c);
+            if (l) params.set("location", l);
+            if (q) params.set("min_qty", q);
+            if (qMax) params.set("max_qty", qMax);
+            if (g) params.set("grade", g);
+
+            const data = await W2W.apiFetch(`/api/waste?${params.toString()}`);
+            rawListings = data.waste_materials || [];
+            renderListings();
+        }
+
+        async function openDetailModal(wasteId) {
+            const data = await W2W.apiFetch(`/api/waste/${wasteId}`);
+            selectedWaste = data.waste_material;
+            document.getElementById("modalWasteId").value = selectedWaste.id;
+            document.getElementById("modalMaterialTitle").textContent = selectedWaste.material_name;
+            document.getElementById("modalCategorySub").textContent = `${selectedWaste.category} · ${selectedWaste.physical_form} · ${selectedWaste.quality_grade}`;
+
+            document.getElementById("modalMaterialSpecs").innerHTML = `
+                <div class="mb-1"><strong>Available Qty:</strong> <span class="num">${W2W.fmtTons(selectedWaste.quantity_tons)}</span></div>
+                <div class="mb-1"><strong>Est. Unit Price:</strong> <span class="num">${W2W.fmtINR(selectedWaste.unit_price_inr_per_ton)} / ton</span></div>
+                <div class="mb-1"><strong>Location:</strong> ${W2W.escapeHtml(selectedWaste.location_city)}, ${W2W.escapeHtml(selectedWaste.location_state)}</div>
+                <div><strong>Properties:</strong> ${W2W.escapeHtml(selectedWaste.properties_summary || "Standard grade")}</div>
+            `;
+
+            document.getElementById("modalSupplierSpecs").innerHTML = `
+                <div class="mb-1"><strong>Plant:</strong> ${W2W.escapeHtml(selectedWaste.industry_name)}</div>
+                <div class="mb-1"><strong>Sector:</strong> ${W2W.escapeHtml(selectedWaste.industry_type)}</div>
+                <div class="mb-1"><strong>Address:</strong> ${W2W.escapeHtml(selectedWaste.address)}, ${W2W.escapeHtml(selectedWaste.industry_city)}</div>
+                <div><strong>Contact:</strong> ${
+                    selectedWaste.contact_masked
+                        ? `<span class="text-muted"><i class="bi bi-lock-fill me-1"></i>Sign in to view verified contact details</span>`
+                        : `${W2W.escapeHtml(selectedWaste.contact_person)} (${W2W.escapeHtml(selectedWaste.contact_phone)})`
+                }</div>
+            `;
+
+            const exForm = document.getElementById("exchangeSubmitForm");
+            const authNotice = document.getElementById("modalAuthNotice");
+            const ownNotice = document.getElementById("modalOwnListingNotice");
+            document.getElementById("modalExchangeError").classList.add("d-none");
+
+            if (!currentUser || !currentUser.industry_id) {
+                exForm.classList.add("d-none");
+                ownNotice.classList.add("d-none");
+                authNotice.classList.remove("d-none");
+            } else if (currentUser.industry_id === selectedWaste.industry_id) {
+                exForm.classList.add("d-none");
+                authNotice.classList.add("d-none");
+                ownNotice.classList.remove("d-none");
+            } else {
+                exForm.classList.remove("d-none");
+                authNotice.classList.add("d-none");
+                ownNotice.classList.add("d-none");
+                document.getElementById("exQty").max = selectedWaste.quantity_tons;
+                document.getElementById("exQty").value = Math.min(100, selectedWaste.quantity_tons);
+                document.getElementById("exConvPrice").value = Math.round(Math.max(selectedWaste.unit_price_inr_per_ton * 1.65, 1800));
+                updateModalEstimate();
+            }
+
+            modal.show();
+        }
+
+        async function updateModalEstimate() {
+            if (!selectedWaste) return;
+            const qty = Number(document.getElementById("exQty").value || 0);
+            const rate = Number(document.getElementById("exRate").value || 6.5);
+            const conv = Number(document.getElementById("exConvPrice").value || 0);
+            if (qty <= 0) return;
+
+            try {
+                const sav = await W2W.apiFetch("/api/calculators/savings", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        quantity_tons: qty,
+                        conventional_price_per_ton: conv,
+                        alternative_price_per_ton: selectedWaste.unit_price_inr_per_ton,
+                        origin_city: selectedWaste.location_city,
+                        origin_state: selectedWaste.location_state,
+                        dest_city: currentUser?.city || selectedWaste.location_city,
+                        dest_state: currentUser?.state || selectedWaste.location_state,
+                        transport_rate_per_ton_km: rate,
+                    }),
+                });
+                const estDist = sav.transport_breakdown?.distance_km ?? 0;
+                const netCls = sav.estimated_net_savings_inr >= 0 ? "text-success" : "text-danger";
+                document.getElementById("modalLivePreview").innerHTML = `
+                    <strong>Estimated Preview (road distance ~${estDist} km):</strong><br>
+                    Conventional Cost: ${W2W.fmtINR(sav.estimated_conventional_cost_inr)} |
+                    Alt. Material: ${W2W.fmtINR(sav.estimated_alternative_material_cost_inr)} |
+                    Est. Transport: ${W2W.fmtINR(sav.estimated_transport_expense_inr)} |
+                    <strong class="${netCls}">Est. Net Savings: ${W2W.fmtINR(sav.estimated_net_savings_inr)} (${sav.estimated_savings_pct}%)</strong>
+                `;
+            } catch {
+                // ignore preview error
+            }
+        }
+
+        ["exQty", "exRate", "exConvPrice"].forEach((id) => {
+            document.getElementById(id).addEventListener("input", updateModalEstimate);
+        });
+
+        document.getElementById("exchangeSubmitForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById("modalExchangeError");
+            errBox.classList.add("d-none");
+            const btn = document.getElementById("submitExBtn");
+            btn.disabled = true;
+            try {
+                const res = await W2W.apiFetch("/api/exchanges", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        waste_material_id: Number(document.getElementById("modalWasteId").value),
+                        requested_quantity_tons: document.getElementById("exQty").value,
+                        transport_rate_per_ton_km: document.getElementById("exRate").value,
+                        conventional_price_inr_per_ton: document.getElementById("exConvPrice").value,
+                        notes: document.getElementById("exNotes").value.trim(),
+                    }),
+                });
+                modal.hide();
+                W2W.toast(`Exchange request #${res.exchange.id} submitted! Track status on Dashboard.`, "success");
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove("d-none");
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById("filterForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            loadMarketplace();
+        });
+        document.getElementById("fSort").addEventListener("change", renderListings);
+        document.getElementById("resetFilterBtn").addEventListener("click", () => {
+            document.getElementById("filterForm").reset();
+            loadMarketplace();
+        });
+
+        (async () => {
+            currentUser = await W2W.getCurrentUser();
+            if (currentUser) {
+                W2W.renderAppShell(
+                    "marketplace",
+                    "Industrial Waste Marketplace",
+                    "Discover verified secondary raw materials across 7 industrial categories",
+                    currentUser
+                );
+            } else {
+                document.getElementById("app-sidebar-host").classList.add("d-none");
+                document.getElementById("publicNavHost").innerHTML = `
+                    <nav class="navbar navbar-expand-lg w2w-navbar sticky-top">
+                        <div class="container-fluid px-4 py-1">
+                            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="/index.html">
+                                <span class="brand-mark">W2W</span>
+                                <div>
+                                    <span class="fw-bold brand-font text-dark d-block" style="font-size:1.05rem; line-height:1.1;">WASTE2WORTH AI</span>
+                                    <small class="text-muted d-block" style="font-size:0.72rem;">AI-Powered Industrial Waste-to-Resource Exchange</small>
+                                </div>
+                            </a>
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-w2w-outline" href="/index.html">Landing Page</a>
+                                <a class="btn btn-sm btn-w2w-primary" href="/index.html#auth">Sign In / Register</a>
+                            </div>
+                        </div>
+                    </nav>
+                `;
+            }
+            await loadMetaFilters();
+            await loadMarketplace();
+        })();
+    </script>
+</body>
+</html>

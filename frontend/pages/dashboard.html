@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WASTE2WORTH AI — AI-Powered Industrial Waste-to-Resource Exchange">
+    <title>Dashboard — WASTE2WORTH AI | AI-Powered Industrial Waste-to-Resource Exchange</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-layout">
+        <div id="app-sidebar-host"></div>
+        <div class="app-main">
+            <div id="app-topbar-host"></div>
+
+            <main class="app-content">
+                <!-- Welcome Banner & Quick Actions -->
+                <div class="w2w-card mb-4 border-0 text-white" style="background: linear-gradient(135deg, #101828 0%, #123D32 100%);">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-lg-7">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge rounded-pill" style="background:rgba(16,185,129,0.2); color:#A7F3D0; border:1px solid rgba(16,185,129,0.4);">
+                                    <i class="bi bi-shield-check me-1"></i>Operations Command Center
+                                </span>
+                                <span class="small" style="color:#D6A84F;" id="welcomeNetworkMeta">Loading network stats...</span>
+                            </div>
+                            <h2 class="h4 fw-bold mb-1" id="welcomeHeading">Welcome back</h2>
+                            <p class="small mb-0" style="color:#CBD5E1;" id="welcomeSubtext">
+                                Monitor live waste inventory, AI matching opportunities, and industrial symbiosis exchanges.
+                            </p>
+                        </div>
+                        <div class="col-lg-5 d-flex flex-wrap gap-2 justify-content-lg-end">
+                            <button type="button" class="btn btn-sm btn-outline-light" id="refreshDashboardBtn">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                            </button>
+                            <a href="/pages/marketplace.html" class="btn btn-sm btn-w2w-gold fw-bold">
+                                <i class="bi bi-shop me-1"></i>Marketplace
+                            </a>
+                            <a href="/pages/matching_results.html" class="btn btn-sm btn-w2w-primary">
+                                <i class="bi bi-cpu me-1"></i>AI Matching
+                            </a>
+                            <a href="/pages/waste_registration.html" class="btn btn-sm btn-outline-light" id="quickWasteBtn">
+                                <i class="bi bi-plus-circle me-1"></i>List Waste
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Core Database KPI Cards -->
+                <div class="row g-3 mb-4" id="kpiGrid">
+                    <div class="col-sm-6 col-xl-4">
+                        <div class="kpi-card dark-accent">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="kpi-label">Total Waste Registered</div>
+                                    <div class="kpi-value num" id="kpiTotalWaste">—</div>
+                                    <div class="kpi-sub" id="kpiIndustriesSub">Registered industries: —</div>
+                                </div>
+                                <div class="icon-box icon-box-navy"><i class="bi bi-database"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-4">
+                        <div class="kpi-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="kpi-label">Available Waste Materials</div>
+                                    <div class="kpi-value num" id="kpiAvailableMaterials">—</div>
+                                    <div class="kpi-sub" id="kpiAvailableWasteSub">Loading tonnage...</div>
+                                </div>
+                                <div class="icon-box"><i class="bi bi-recycle"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-4">
+                        <div class="kpi-card gold-accent">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="kpi-label">Active Material Requirements</div>
+                                    <div class="kpi-value num" id="kpiRequirements">—</div>
+                                    <div class="kpi-sub" id="kpiActiveReqSub">Matching opportunities: —</div>
+                                </div>
+                                <div class="icon-box icon-box-gold"><i class="bi bi-cpu"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-4">
+                        <div class="kpi-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="kpi-label">Successful Exchanges</div>
+                                    <div class="kpi-value num" id="kpiCompletedExchanges">—</div>
+                                    <div class="kpi-sub" id="kpiCompletedSub">Total requests: —</div>
+                                </div>
+                                <div class="icon-box"><i class="bi bi-arrow-left-right"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-4">
+                        <div class="kpi-card dark-accent">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="kpi-label">Estimated Cost Savings</div>
+                                    <div class="kpi-value num" id="kpiVerifiedSavings">—</div>
+                                    <div class="kpi-sub" id="kpiPipelineSavingsSub">Pipeline potential: —</div>
+                                </div>
+                                <div class="icon-box icon-box-gold"><i class="bi bi-currency-rupee"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-4">
+                        <div class="kpi-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="kpi-label">Environmental Impact</div>
+                                    <div class="kpi-value num" id="kpiVerifiedCo2">—</div>
+                                    <div class="kpi-sub" id="kpiReusedTonsSub">Completed diversion: —</div>
+                                </div>
+                                <div class="icon-box"><i class="bi bi-tree-fill"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Charts Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-6">
+                        <div class="w2w-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h2 class="h6 fw-bold mb-0">Waste Category Distribution</h2>
+                                    <div class="small text-muted">Metric tons across registered industrial categories</div>
+                                </div>
+                                <span class="badge badge-soft-slate">Live MySQL</span>
+                            </div>
+                            <div class="chart-container"><canvas id="chartCategory"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="w2w-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h2 class="h6 fw-bold mb-0">Recent Exchange Value Trajectory</h2>
+                                    <div class="small text-muted">Estimated net savings (₹) across recent database exchanges</div>
+                                </div>
+                                <span class="badge badge-soft-green">Line Analytics</span>
+                            </div>
+                            <div class="chart-container"><canvas id="chartSavingsTrend"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="w2w-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="h6 fw-bold mb-0">Material Availability</h2>
+                                <span class="badge badge-soft-green">Inventory Mix</span>
+                            </div>
+                            <div class="chart-container"><canvas id="chartAvailability"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="w2w-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="h6 fw-bold mb-0">AI Matching Statistics</h2>
+                                <span class="badge badge-soft-blue">Score Tiers</span>
+                            </div>
+                            <div class="chart-container"><canvas id="chartMatching"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="w2w-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="h6 fw-bold mb-0">Potential vs Verified Recovery</h2>
+                                <span class="badge badge-soft-gold">Tons Diverted</span>
+                            </div>
+                            <div class="chart-container"><canvas id="chartRecovery"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications & Recent Activity Strip -->
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-5">
+                        <div class="w2w-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="h6 fw-bold mb-0"><i class="bi bi-bell me-1 text-warning"></i>Action Notifications</h2>
+                                <span class="badge badge-soft-gold" id="notifCountBadge">0</span>
+                            </div>
+                            <div id="notificationsList" class="d-grid gap-2 small">
+                                <div class="skeleton-line"></div>
+                                <div class="skeleton-line" style="width:75%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="w2w-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-1 text-success"></i>Recent Platform Activity</h2>
+                                <a href="/pages/impact_dashboard.html" class="small text-decoration-none fw-semibold text-success">View Impact Ledger &rarr;</a>
+                            </div>
+                            <div id="recentActivityList" class="d-grid gap-2 small">
+                                <div class="skeleton-line"></div>
+                                <div class="skeleton-line" style="width:85%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exchange Workflow Lifecycle Management -->
+                <div class="w2w-card">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 class="h6 fw-bold mb-1">Exchange Workflow &amp; Fulfillment Pipeline</h2>
+                            <div class="small text-muted">
+                                Track every exchange through <strong>Requested &rarr; Accepted &rarr; In Progress &rarr; Completed</strong>. Completing an exchange updates inventory and verified CO<sub>2</sub>e records.
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="/pages/marketplace.html" class="btn btn-sm btn-w2w-outline">New Exchange</a>
+                            <a href="/pages/impact_dashboard.html" class="btn btn-sm btn-w2w-primary">Impact Analytics</a>
+                        </div>
+                    </div>
+                    <div id="exchangeCardsContainer" class="d-grid gap-3">
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="/script.js"></script>
+    <script>
+        let currentUser = null;
+        const chartInstances = {};
+
+        function destroyChart(id) {
+            if (chartInstances[id]) {
+                chartInstances[id].destroy();
+                delete chartInstances[id];
+            }
+        }
+
+        function renderCharts(charts, recentExchanges) {
+            const catRows = charts.waste_by_category || [];
+            destroyChart("chartCategory");
+            chartInstances["chartCategory"] = new Chart(document.getElementById("chartCategory"), {
+                type: "bar",
+                data: {
+                    labels: catRows.map((r) => r.category.replace(" & ", " /\n")),
+                    datasets: [{
+                        label: "Total Listed (Tons)",
+                        data: catRows.map((r) => r.total_tons),
+                        backgroundColor: "#123D32",
+                        hoverBackgroundColor: "#10B981",
+                        borderRadius: 6,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true, position: "bottom" } },
+                    scales: { y: { beginAtZero: true } },
+                },
+            });
+
+            // Line Chart: Recent Exchange Savings & Tonnage
+            const chronological = [...(recentExchanges || [])].reverse();
+            destroyChart("chartSavingsTrend");
+            chartInstances["chartSavingsTrend"] = new Chart(document.getElementById("chartSavingsTrend"), {
+                type: "line",
+                data: {
+                    labels: chronological.length
+                        ? chronological.map((e) => `#${e.id} (${(e.material_name || "").split(" ")[0]})`)
+                        : ["No Exchanges"],
+                    datasets: [{
+                        label: "Est. Net Savings (₹)",
+                        data: chronological.length ? chronological.map((e) => e.estimated_net_savings_inr) : [0],
+                        borderColor: "#10B981",
+                        backgroundColor: "rgba(16, 185, 129, 0.14)",
+                        fill: true,
+                        tension: 0.32,
+                        pointBackgroundColor: "#123D32",
+                        pointRadius: 4,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true, position: "bottom" } },
+                    scales: { y: { beginAtZero: true } },
+                },
+            });
+
+            const availRows = charts.availability_breakdown || [];
+            destroyChart("chartAvailability");
+            chartInstances["chartAvailability"] = new Chart(document.getElementById("chartAvailability"), {
+                type: "doughnut",
+                data: {
+                    labels: availRows.map((r) => `${r.status.toUpperCase()} (${r.record_count})`),
+                    datasets: [{
+                        data: availRows.map((r) => r.total_tons),
+                        backgroundColor: ["#10B981", "#D6A84F", "#123D32", "#94A3B8"],
+                        borderWidth: 2,
+                        borderColor: "#FFFFFF",
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom" } },
+                },
+            });
+
+            const matchRows = charts.matching_statistics || [];
+            const exRows = charts.exchange_status_breakdown || [];
+            destroyChart("chartMatching");
+            if (matchRows.length > 0) {
+                chartInstances["chartMatching"] = new Chart(document.getElementById("chartMatching"), {
+                    type: "bar",
+                    data: {
+                        labels: matchRows.map((r) => r.score_tier),
+                        datasets: [{
+                            label: "Ranked Matches",
+                            data: matchRows.map((r) => r.match_count),
+                            backgroundColor: ["#123D32", "#10B981", "#64748B"],
+                            borderRadius: 6,
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: "bottom" } },
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                    },
+                });
+            } else {
+                chartInstances["chartMatching"] = new Chart(document.getElementById("chartMatching"), {
+                    type: "bar",
+                    data: {
+                        labels: exRows.map((r) => r.status.toUpperCase()),
+                        datasets: [{
+                            label: "Exchange Requests",
+                            data: exRows.map((r) => r.request_count),
+                            backgroundColor: "#101828",
+                            borderRadius: 6,
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: "bottom" } },
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                    },
+                });
+            }
+
+            const recRows = charts.recovery_and_savings_by_category || [];
+            destroyChart("chartRecovery");
+            chartInstances["chartRecovery"] = new Chart(document.getElementById("chartRecovery"), {
+                type: "bar",
+                data: {
+                    labels: recRows.map((r) => r.category.split(" ")[0]),
+                    datasets: [
+                        {
+                            label: "Potential (t)",
+                            data: recRows.map((r) => r.potential_diversion_tons),
+                            backgroundColor: "#D6A84F",
+                            borderRadius: 4,
+                        },
+                        {
+                            label: "Verified (t)",
+                            data: recRows.map((r) => r.verified_reused_tons),
+                            backgroundColor: "#123D32",
+                            borderRadius: 4,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom" } },
+                    scales: { y: { beginAtZero: true } },
+                },
+            });
+        }
+
+        function renderNotificationsAndActivity(exchanges, recentPlatform, kpis) {
+            const notifs = [];
+            if (!currentUser.industry_id) {
+                notifs.push({
+                    cls: "border-warning bg-warning bg-opacity-10",
+                    icon: "bi-exclamation-triangle-fill text-warning",
+                    text: "Your account is not linked to an industrial facility yet.",
+                    href: "/pages/industry_registration.html",
+                    action: "Link Industry",
+                });
+            }
+            const pendingForSupplier = exchanges.filter(
+                (e) => e.status === "pending" && (e.supplier_industry_id === currentUser.industry_id || currentUser.role === "admin")
+            );
+            if (pendingForSupplier.length > 0) {
+                notifs.push({
+                    cls: "border-success bg-success bg-opacity-10",
+                    icon: "bi-inbox-fill text-success",
+                    text: `${pendingForSupplier.length} incoming exchange request(s) awaiting your review.`,
+                    href: "#exchangeCardsContainer",
+                    action: "Review",
+                });
+            }
+            const readyToComplete = exchanges.filter((e) => ["accepted", "in_transit"].includes(e.status));
+            if (readyToComplete.length > 0) {
+                notifs.push({
+                    cls: "border-primary bg-primary bg-opacity-10",
+                    icon: "bi-truck text-primary",
+                    text: `${readyToComplete.length} active exchange(s) in Accepted / In Progress stage.`,
+                    href: "#exchangeCardsContainer",
+                    action: "Track",
+                });
+            }
+            if (notifs.length === 0) {
+                notifs.push({
+                    cls: "bg-light",
+                    icon: "bi-check-circle-fill text-success",
+                    text: `All caught up! ${W2W.fmtNumber(kpis.matching_opportunities)} matching opportunities available.`,
+                    href: "/pages/matching_results.html",
+                    action: "Explore",
+                });
+            }
+
+            document.getElementById("notifCountBadge").textContent = String(notifs.length);
+            document.getElementById("notificationsList").innerHTML = notifs.map((n) => `
+                <div class="p-2 rounded-3 border ${n.cls} d-flex align-items-center justify-content-between gap-2">
+                    <div><i class="bi ${n.icon} me-2"></i>${W2W.escapeHtml(n.text)}</div>
+                    <a href="${n.href}" class="btn btn-sm btn-w2w-outline py-0 px-2 flex-shrink-0">${n.action}</a>
+                </div>
+            `).join("");
+
+            const actBox = document.getElementById("recentActivityList");
+            if (!recentPlatform || recentPlatform.length === 0) {
+                actBox.innerHTML = `<div class="text-muted">No exchange activity recorded yet.</div>`;
+            } else {
+                actBox.innerHTML = recentPlatform.slice(0, 4).map((a) => `
+                    <div class="p-2 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                        <div>
+                            <span class="fw-semibold">#${a.id} ${W2W.escapeHtml(a.material_name)}</span>
+                            <div class="text-muted" style="font-size:0.78rem;">
+                                ${W2W.escapeHtml(a.supplier_industry_name)} &rarr; ${W2W.escapeHtml(a.requester_industry_name)} · ${W2W.fmtTons(a.requested_quantity_tons)}
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="num fw-semibold text-success">${W2W.fmtINR(a.estimated_net_savings_inr)}</span>
+                            ${W2W.statusBadge(a.status)}
+                        </div>
+                    </div>
+                `).join("");
+            }
+        }
+
+        async function loadDashboard() {
+            const summary = await W2W.apiFetch("/api/dashboard/summary");
+            const k = summary.kpis || {};
+            document.getElementById("welcomeNetworkMeta").textContent =
+                `${W2W.fmtNumber(k.registered_industries)} Industries · ${W2W.fmtNumber(k.matching_opportunities)} Matches`;
+            document.getElementById("kpiTotalWaste").textContent = W2W.fmtNumber(k.total_waste_records);
+            document.getElementById("kpiIndustriesSub").textContent =
+                `Registered industries: ${W2W.fmtNumber(k.registered_industries)}`;
+            document.getElementById("kpiAvailableMaterials").textContent = W2W.fmtNumber(k.available_materials);
+            document.getElementById("kpiAvailableWasteSub").textContent =
+                `Supply ready: ${W2W.fmtTons(k.available_tonnage)}`;
+            document.getElementById("kpiRequirements").textContent = W2W.fmtNumber(k.active_requirements);
+            document.getElementById("kpiActiveReqSub").textContent =
+                `Total: ${W2W.fmtNumber(k.total_requirements)} | Match pairs: ${W2W.fmtNumber(k.matching_opportunities)}`;
+            document.getElementById("kpiCompletedExchanges").textContent = W2W.fmtNumber(k.completed_exchanges);
+            document.getElementById("kpiCompletedSub").textContent =
+                `Total requests: ${W2W.fmtNumber(k.total_exchange_requests)} | Active: ${W2W.fmtNumber(k.active_exchange_requests)}`;
+            document.getElementById("kpiVerifiedSavings").textContent = W2W.fmtINR(k.verified_savings_inr);
+            document.getElementById("kpiPipelineSavingsSub").textContent =
+                `Pipeline potential: ${W2W.fmtINR(k.pipeline_potential_savings_inr)} (Est.)`;
+            document.getElementById("kpiVerifiedCo2").textContent = W2W.fmtCO2(k.verified_co2e_saved_kg);
+            document.getElementById("kpiReusedTonsSub").textContent =
+                `Verified reuse: ${W2W.fmtTons(k.verified_reused_tons)}`;
+
+            renderCharts(summary.charts || {}, summary.recent_exchanges || []);
+            const exchanges = await loadExchanges();
+            renderNotificationsAndActivity(exchanges, summary.recent_exchanges || [], k);
+        }
+
+        async function loadExchanges() {
+            const container = document.getElementById("exchangeCardsContainer");
+            try {
+                const data = await W2W.apiFetch("/api/exchanges");
+                const rows = data.exchanges || [];
+                if (rows.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state border rounded-3 bg-light">
+                            <i class="bi bi-arrow-left-right"></i>
+                            <div class="fw-semibold text-dark mb-1">No exchange requests for your industry yet</div>
+                            <div class="small mb-3">Discover compatible waste streams in the Marketplace or run AI Matching to start an exchange.</div>
+                            <a href="/pages/marketplace.html" class="btn btn-sm btn-w2w-primary">Explore Marketplace</a>
+                        </div>
+                    `;
+                    return [];
+                }
+
+                container.innerHTML = rows.map((ex) => {
+                    const isAdmin = currentUser.role === "admin";
+                    const isSupplier = currentUser.industry_id === ex.supplier_industry_id;
+                    const isRequester = currentUser.industry_id === ex.requester_industry_id;
+                    let actions = "";
+
+                    if (ex.status === "pending" && (isSupplier || isAdmin)) {
+                        actions += `<button class="btn btn-sm btn-w2w-primary ex-action" data-id="${ex.id}" data-status="accepted"><i class="bi bi-check2 me-1"></i>Accept</button>`;
+                        actions += `<button class="btn btn-sm btn-outline-danger ex-action" data-id="${ex.id}" data-status="rejected">Reject</button>`;
+                    } else if (ex.status === "accepted" && (isSupplier || isRequester || isAdmin)) {
+                        if (isSupplier || isAdmin) {
+                            actions += `<button class="btn btn-sm btn-w2w-gold fw-bold ex-action" data-id="${ex.id}" data-status="in_transit"><i class="bi bi-truck me-1"></i>Start Transit</button>`;
+                        }
+                        actions += `<button class="btn btn-sm btn-w2w-dark ex-action" data-id="${ex.id}" data-status="completed"><i class="bi bi-patch-check me-1"></i>Mark Completed</button>`;
+                    } else if (ex.status === "in_transit" && (isSupplier || isRequester || isAdmin)) {
+                        actions += `<button class="btn btn-sm btn-w2w-dark ex-action" data-id="${ex.id}" data-status="completed"><i class="bi bi-patch-check me-1"></i>Mark Completed</button>`;
+                    }
+                    if (ex.status === "pending" && (isRequester || isAdmin)) {
+                        actions += `<button class="btn btn-sm btn-outline-secondary ex-action" data-id="${ex.id}" data-status="cancelled">Cancel</button>`;
+                    }
+
+                    return `
+                        <div class="p-3 rounded-3 border bg-white shadow-xs">
+                            <div class="row g-3 align-items-center">
+                                <div class="col-lg-4">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="badge badge-soft-slate num">#${ex.id}</span>
+                                        ${W2W.statusBadge(ex.status)}
+                                        <span class="small text-muted">${W2W.escapeHtml(ex.category)}</span>
+                                    </div>
+                                    <div class="fw-bold">${W2W.escapeHtml(ex.material_name)}</div>
+                                    <div class="small text-muted mt-1">
+                                        <strong>Supplier:</strong> ${W2W.escapeHtml(ex.supplier_industry_name)} (${W2W.escapeHtml(ex.supplier_city)})<br>
+                                        <strong>Requester:</strong> ${W2W.escapeHtml(ex.requester_industry_name)} (${W2W.escapeHtml(ex.requester_city)})
+                                    </div>
+                                </div>
+                                <div class="col-lg-5">
+                                    <div class="mb-2">${W2W.exchangeStepper(ex.status)}</div>
+                                    <div class="d-flex flex-wrap gap-3 small">
+                                        <span><strong>Qty:</strong> <span class="num">${W2W.fmtTons(ex.requested_quantity_tons)}</span></span>
+                                        <span><strong>Freight:</strong> <span class="num">${W2W.fmtINR(ex.estimated_transport_cost_inr)}</span> (${W2W.fmtNumber(ex.estimated_distance_km, 0)} km)</span>
+                                        <span><strong>Est. Savings:</strong> <span class="num fw-bold text-success">${W2W.fmtINR(ex.estimated_net_savings_inr)}</span></span>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 d-flex flex-wrap gap-2 justify-content-lg-end">
+                                    ${actions || `<span class="small text-muted">No pending actions</span>`}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                document.querySelectorAll(".ex-action").forEach((btn) => {
+                    btn.addEventListener("click", async () => {
+                        const id = btn.dataset.id;
+                        const status = btn.dataset.status;
+                        btn.disabled = true;
+                        try {
+                            await W2W.apiFetch(`/api/exchanges/${id}/status`, {
+                                method: "PATCH",
+                                body: JSON.stringify({ status }),
+                            });
+                            W2W.toast(`Exchange #${id} updated to ${status.replace("_", " ")}.`, "success");
+                            await loadDashboard();
+                        } catch (err) {
+                            W2W.toast(err.message, "error");
+                            btn.disabled = false;
+                        }
+                    });
+                });
+                return rows;
+            } catch (err) {
+                container.innerHTML = `<div class="alert alert-danger mb-0">${W2W.escapeHtml(err.message)}</div>`;
+                return [];
+            }
+        }
+
+        document.getElementById("refreshDashboardBtn").addEventListener("click", async () => {
+            await loadDashboard();
+            W2W.toast("Dashboard refreshed from MySQL.", "success");
+        });
+
+        (async () => {
+            currentUser = await W2W.requireAuth();
+            if (!currentUser) return;
+            W2W.renderAppShell(
+                "dashboard",
+                "Operations & Symbiosis Dashboard",
+                "Live database KPIs, material analytics, and exchange fulfillment pipeline",
+                currentUser
+            );
+            document.getElementById("welcomeHeading").textContent = `Welcome back, ${currentUser.full_name}`;
+            if (currentUser.industry_name) {
+                document.getElementById("welcomeSubtext").textContent =
+                    `Facility: ${currentUser.industry_name} · ${W2W.roleLabel(currentUser.role)} Command View`;
+            }
+            if (currentUser.role === "resource_seeker") {
+                const btn = document.getElementById("quickWasteBtn");
+                btn.href = "/pages/industry_registration.html";
+                btn.innerHTML = `<i class="bi bi-plus-circle me-1"></i>Add Requirement`;
+            }
+            await loadDashboard();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WASTE2WORTH AI — AI-Powered Industrial Waste-to-Resource Exchange">
+    <title>Environmental Impact Dashboard — WASTE2WORTH AI | AI-Powered Industrial Waste-to-Resource Exchange</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-layout">
+        <div id="app-sidebar-host"></div>
+        <div class="app-main">
+            <div id="app-topbar-host"></div>
+
+            <main class="app-content">
+                <!-- Verified Completed Exchange Impact -->
+                <div class="mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 class="h6 fw-bold mb-0">
+                                <i class="bi bi-patch-check-fill text-success me-1"></i>
+                                Verified Completed Exchange Impact
+                            </h2>
+                            <div class="small text-muted">Audited environmental outcomes logged in MySQL `impact_records` upon exchange completion</div>
+                        </div>
+                        <span class="badge badge-soft-green px-3 py-2">Confirmed Completed Exchanges Only</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6 col-lg-3">
+                            <div class="kpi-card">
+                                <div class="kpi-label">Resources Recovered</div>
+                                <div class="kpi-value num" id="verReused">—</div>
+                                <div class="kpi-sub" id="verCountSub">Completed exchanges: —</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="kpi-card">
+                                <div class="kpi-label">Waste Diverted (Landfill)</div>
+                                <div class="kpi-value num" id="verDiversion">—</div>
+                                <div class="kpi-sub" id="verRecoverySub">Avg recovery: —</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="kpi-card dark-accent">
+                                <div class="kpi-label">CO<sub>2</sub> Emissions Reduction</div>
+                                <div class="kpi-value num" id="verCo2">—</div>
+                                <div class="kpi-sub">Freight emissions deducted</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="kpi-card gold-accent">
+                                <div class="kpi-label">Verified Economic Savings</div>
+                                <div class="kpi-value num" id="verSavings">—</div>
+                                <div class="kpi-sub">Net vs. conventional raw material</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Potential Projected Impact -->
+                <div class="mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 class="h6 fw-bold mb-0">
+                                <i class="bi bi-graph-up-arrow text-warning me-1"></i>
+                                Potential Projected Environmental Benefits
+                            </h2>
+                            <div class="small text-muted">Estimated impact if currently available marketplace inventory is exchanged</div>
+                        </div>
+                        <span class="badge badge-soft-gold px-3 py-2">Projected Estimate — Pending Exchange</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="kpi-card gold-accent">
+                                <div class="kpi-label">Available Reusable Supply</div>
+                                <div class="kpi-value num" id="potSupply">—</div>
+                                <div class="kpi-sub">Open marketplace listings</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="kpi-card gold-accent">
+                                <div class="kpi-label">Potential Landfill Diversion</div>
+                                <div class="kpi-value num" id="potDiversion">—</div>
+                                <div class="kpi-sub">Category recovery efficiency applied</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="kpi-card gold-accent">
+                                <div class="kpi-label">Potential CO<sub>2</sub>e Offset</div>
+                                <div class="kpi-value num" id="potCo2">—</div>
+                                <div class="kpi-sub">Conservative category substitution factors</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Impact Charts -->
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-4">
+                        <div class="w2w-card h-100">
+                            <h3 class="h6 fw-bold mb-1">Category-Wise Landfill Diversion</h3>
+                            <div class="small text-muted mb-3">Potential vs. verified completed (tons)</div>
+                            <div class="chart-container"><canvas id="impactCompareChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="w2w-card h-100">
+                            <h3 class="h6 fw-bold mb-1">Verified CO<sub>2</sub>e Share by Category</h3>
+                            <div class="small text-muted mb-3">Completed emissions avoided (kg CO<sub>2</sub>e)</div>
+                            <div class="chart-container"><canvas id="verifiedCo2Chart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="w2w-card h-100">
+                            <h3 class="h6 fw-bold mb-1">Historical Verified Impact Trend</h3>
+                            <div class="small text-muted mb-3">CO<sub>2</sub>e saved across completed exchanges</div>
+                            <div class="chart-container"><canvas id="impactTrendChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verified Records Table -->
+                <div class="w2w-card mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h3 class="h6 fw-bold mb-0">Verified Completed Exchange Impact Ledger</h3>
+                        <a href="/pages/dashboard.html" class="btn btn-sm btn-w2w-outline">Manage Exchanges</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-w2w mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Exchange #</th>
+                                    <th>Material &amp; Category</th>
+                                    <th>Supplier &rarr; Buyer</th>
+                                    <th>Reused Qty</th>
+                                    <th>Landfill Diverted</th>
+                                    <th>CO<sub>2</sub>e Saved</th>
+                                    <th>Est. Net Savings</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="impactLedgerBody">
+                                <tr><td colspan="8" class="text-center py-4 text-muted">Loading verified impact records...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Documented Emission Factors Reference -->
+                <div class="w2w-card">
+                    <h3 class="h6 fw-bold mb-1">Documented &amp; Configurable Emission Factors</h3>
+                    <p class="small text-muted mb-3">
+                        Every CO<sub>2</sub>e calculation uses these category substitution factors minus estimated road-freight emissions (0.062 kg CO<sub>2</sub>e/ton-km).
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-w2w mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Emission Factor (kg CO<sub>2</sub>e / ton)</th>
+                                    <th>Recovery Efficiency</th>
+                                    <th>Reference Basis</th>
+                                </tr>
+                            </thead>
+                            <tbody id="factorsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="/script.js"></script>
+    <script>
+        async function loadImpactDashboard() {
+            const data = await W2W.apiFetch("/api/dashboard/impact");
+            const ver = data.verified_completed?.totals || {};
+            const records = data.verified_completed?.records || [];
+            const pot = data.potential_projected?.totals || {};
+            const potCats = data.potential_projected?.by_category || [];
+            const factors = data.emission_factors || {};
+
+            document.getElementById("verReused").textContent = W2W.fmtTons(ver.total_reused_tons);
+            document.getElementById("verCountSub").textContent = `Completed exchanges: ${W2W.fmtNumber(ver.completed_exchange_count)}`;
+            document.getElementById("verDiversion").textContent = W2W.fmtTons(ver.total_landfill_diversion_tons);
+            document.getElementById("verRecoverySub").textContent = `Avg resource recovery: ${W2W.fmtNumber(ver.avg_recovery_pct, 1)}%`;
+            document.getElementById("verCo2").textContent = W2W.fmtCO2(ver.total_co2e_saved_kg);
+            document.getElementById("verSavings").textContent = W2W.fmtINR(ver.total_verified_savings_inr);
+
+            document.getElementById("potSupply").textContent = W2W.fmtTons(pot.total_available_waste_tons);
+            document.getElementById("potDiversion").textContent = W2W.fmtTons(pot.potential_landfill_diversion_tons);
+            document.getElementById("potCo2").textContent = W2W.fmtCO2(pot.potential_co2e_saved_kg);
+
+            const verByCat = {};
+            records.forEach((r) => {
+                if (!verByCat[r.category]) verByCat[r.category] = { diverted: 0, co2: 0 };
+                verByCat[r.category].diverted += Number(r.landfill_diversion_tons || 0);
+                verByCat[r.category].co2 += Number(r.co2e_saved_kg || 0);
+            });
+
+            const potByCat = Object.fromEntries(potCats.map((c) => [c.category, c.potential_landfill_diversion_tons]));
+            const cats = Array.from(new Set([...potCats.map((c) => c.category), ...Object.keys(verByCat)]));
+
+            new Chart(document.getElementById("impactCompareChart"), {
+                type: "bar",
+                data: {
+                    labels: cats.map((c) => c.split(" ")[0]),
+                    datasets: [
+                        {
+                            label: "Potential (t)",
+                            data: cats.map((c) => potByCat[c] || 0),
+                            backgroundColor: "#D6A84F",
+                            borderRadius: 4,
+                        },
+                        {
+                            label: "Verified (t)",
+                            data: cats.map((c) => (verByCat[c]?.diverted || 0)),
+                            backgroundColor: "#123D32",
+                            borderRadius: 4,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom" } },
+                    scales: { y: { beginAtZero: true } },
+                },
+            });
+
+            const verCats = Object.keys(verByCat);
+            new Chart(document.getElementById("verifiedCo2Chart"), {
+                type: "doughnut",
+                data: {
+                    labels: verCats.length ? verCats : ["No verified records yet"],
+                    datasets: [{
+                        data: verCats.length ? verCats.map((c) => verByCat[c].co2) : [1],
+                        backgroundColor: ["#123D32", "#10B981", "#D6A84F", "#101828", "#64748B"],
+                        borderColor: "#FFFFFF",
+                        borderWidth: 2,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom" } },
+                },
+            });
+
+            const chronological = [...records].reverse();
+            new Chart(document.getElementById("impactTrendChart"), {
+                type: "line",
+                data: {
+                    labels: chronological.length ? chronological.map((r) => `Ex #${r.exchange_request_id}`) : ["No Data"],
+                    datasets: [{
+                        label: "Verified CO₂e Saved (kg)",
+                        data: chronological.length ? chronological.map((r) => r.co2e_saved_kg) : [0],
+                        borderColor: "#10B981",
+                        backgroundColor: "rgba(16, 185, 129, 0.16)",
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: "#123D32",
+                        pointRadius: 4,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom" } },
+                    scales: { y: { beginAtZero: true } },
+                },
+            });
+
+            const ledgerBody = document.getElementById("impactLedgerBody");
+            if (records.length === 0) {
+                ledgerBody.innerHTML = `
+                    <tr><td colspan="8">
+                        <div class="empty-state">
+                            <i class="bi bi-tree"></i>
+                            <div class="fw-semibold text-dark">No verified completed exchanges yet</div>
+                            <div class="small">Complete an accepted exchange on the Dashboard to record audited CO<sub>2</sub>e reductions.</div>
+                        </div>
+                    </td></tr>
+                `;
+            } else {
+                ledgerBody.innerHTML = records.map((r) => `
+                    <tr>
+                        <td class="num fw-semibold">#${r.exchange_request_id}</td>
+                        <td>
+                            <div class="fw-semibold">${W2W.escapeHtml(r.material_name)}</div>
+                            <div class="small text-muted">${W2W.escapeHtml(r.category)}</div>
+                        </td>
+                        <td class="small">
+                            <div>${W2W.escapeHtml(r.supplier_industry_name)}</div>
+                            <div class="text-muted">&rarr; ${W2W.escapeHtml(r.requester_industry_name)}</div>
+                        </td>
+                        <td class="num">${W2W.fmtTons(r.reused_quantity_tons)}</td>
+                        <td class="num">${W2W.fmtTons(r.landfill_diversion_tons)}</td>
+                        <td class="num fw-semibold text-success">${W2W.fmtCO2(r.co2e_saved_kg)}</td>
+                        <td class="num">${W2W.fmtINR(r.cost_savings_inr)}</td>
+                        <td>${W2W.statusBadge(r.impact_status)}</td>
+                    </tr>
+                `).join("");
+            }
+
+            document.getElementById("factorsTableBody").innerHTML = Object.entries(factors).map(([cat, f]) => `
+                <tr>
+                    <td class="fw-semibold">${W2W.escapeHtml(cat)}</td>
+                    <td class="num">${W2W.fmtNumber(f.co2e_kg_per_ton, 1)}</td>
+                    <td class="num">${Math.round(f.recovery_efficiency * 100)}%</td>
+                    <td class="small text-muted">${W2W.escapeHtml(f.reference_basis)}</td>
+                </tr>
+            `).join("");
+        }
+
+        (async () => {
+            const user = await W2W.requireAuth();
+            if (!user) return;
+            W2W.renderAppShell(
+                "impact",
+                "Environmental Impact Analytics",
+                "Transparent separation of potential diversion and verified completed CO2e reductions",
+                user
+            );
+            await loadImpactDashboard();
+        })();
+    </script>
+</body>
+</html>
